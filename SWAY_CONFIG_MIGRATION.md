@@ -63,18 +63,36 @@ Sway binding modes become KDL `mode "name" { ... }` blocks. Bindings can enter
 and leave modes with commands such as `mode "resize"` and `mode "default"`.
 
 Commands outside swayward's current subset are also reported. Check the
-[Sway compatibility guide](https://github.com/martintrojer/swayward/wiki/Sway-Compatibility)
+[Sway compatibility guide](https://github.com/swayward-wm/swayward/wiki/Sway-Compatibility)
 before replacing or retaining a command by hand.
 
 ## Review unsupported directives
 
 Check these areas after bindings:
 
-- **Bars:** `bar {}` is not supported. Configure waybar separately. Waybar 0.15.0
-  has passed a manual smoke test against swayward, but that test is not automated.
-- **Inputs:** generic `type:touchpad` and `type:keyboard` blocks are translated.
-  `xkb_numlock` becomes the keyboard `numlock` flag and preserves sway's
-  boolean parsing. Device-specific selectors need manual conversion.
+### Replace swaybar
+
+Swayward does not ship swaybar or read `bar {}` blocks. Configure Waybar in its
+own JSON or JSONC and CSS files, then start it with:
+
+```kdl
+spawn-at-startup "waybar"
+```
+
+Do not copy `status_command`, `colors`, or other swaybar settings into KDL;
+convert them to the corresponding Waybar modules and style. Waybar 0.15.0 has
+passed a manual smoke test against swayward, but that test is not automated.
+
+### Convert device-specific inputs
+
+Generic `type:keyboard`, `type:pointer`, `type:touchpad`, `type:tablet_tool`, and
+`type:touch` selectors are translated in block and single-line forms. A `*`
+selector is translated for global XKB and repeat settings. Swayward cannot
+configure an individual device by sway's `vendor:product:name` identifier;
+input settings apply to every device of a class. Move settings from an
+`input "<identifier>" {}` block to the matching `keyboard`, `mouse`, `touchpad`,
+`tablet`, or `touch` KDL section only if applying them to the whole class is
+acceptable. Otherwise keep the generated manual-attention comment.
 - **Gesture bindings:** `bindgesture` and `unbindgesture` are reported. Swayward
   keeps its additive four-finger overview swipe and forwards pinch and hold
   gestures to clients, but cannot bind swipe, pinch, or hold gestures to sway
@@ -94,13 +112,45 @@ Check these areas after bindings:
 - **Includes:** sway include globs are expanded during translation. Included sway
   directives are translated in place. Missing, repeated, or recursive files are
   reported.
-- **Titlebars:** swayward renders fixed sway-like titlebars. There is no titlebar
-  font or color configuration yet. The inherited `tab-indicator` remains available
-  as a separate configurable accent. Sway itself accepts but ignores the legacy
-  `client.background` and `client.placeholder` directives; the translator retains
-  each line as a manual-attention comment with that distinction and source citation.
+- **Titlebars:** configure the font, Pango markup, padding, border thickness,
+  and per-state colors in `layout { titlebar { ... } }`. The translator maps
+  sway's `font` and `client.*` directives where titlebar fields have equivalent
+  semantics. It reports the unmatched indicator and child-border colors; see
+  [Client titlebar colors](KNOWN_DEVIATIONS#client-titlebar-colors). The
+  inherited `tab-indicator` remains a separate configurable accent. Sway itself
+  accepts but ignores the legacy `client.background` and `client.placeholder`
+  directives; the translator retains each line as a manual-attention comment
+  with that distinction and source citation.
 
-Read [Differences from sway](https://github.com/martintrojer/swayward/wiki/Differences-from-Sway)
+## Real-world corpus check
+
+A September 2026 audit translated 30 public personal and distribution sway
+configs, including Waybar setups, old i3-derived configs, multi-output configs,
+large `for_window` rule sets, modular includes, and SwayFX effects. After fixing
+two KDL scalar-format bugs found by the audit, all 30 translations validated,
+started in a capped nested swayward session, reloaded successfully through
+`swaymsg`, and remained responsive. Every one of the 787 unsupported active
+source directives appeared in both standard error and the generated KDL; none
+was silently dropped.
+
+The initial pass found 308 unsupported top-level or block-syntax items, 156
+binding modifiers, 63 `for_window` commands, 59 `exec_always` directives, 55
+X11-only `class` criteria, 37 device-specific input selectors, and 23 bars. A
+translator follow-up reduced the total from 787 to 393. Grouped `set`, binding,
+`exec`, and `for_window` blocks now translate, as do case-insensitive modifier
+names, `Mod5`, `nofocus`, opacity, fixed-size, and shortcut-inhibitor window
+rules. The remaining common categories are deliberate compatibility limits:
+`exec_always` keeps its startup effect but cannot run again on reload;
+device-specific input policy cannot be narrowed below a device class; swaybar
+configuration belongs in Waybar; and X11 `class` is unavailable through
+xwayland-satellite. [X11 window identity](KNOWN_DEVIATIONS#x11-window-identity)
+describes the last limit. Preserve or replace these items by hand rather than
+removing their comments. The pinned 12-entry reproducible audit remains in
+the repository's internal migration audit;
+the larger one-time sample was kept outside the repository because many source
+repositories declare no reusable license.
+
+Read [Differences from sway](https://github.com/swayward-wm/swayward/wiki/Differences-from-Sway)
 before switching sessions.
 
 ## Review SwayFX effects
@@ -128,5 +178,5 @@ features.
 
 Swayward's IPC tests compare live replies with captured sway fixtures, but they
 do not verify every scalar value, request, event change, or byte-level JSON
-encoding. Read [Testing and conformance](https://github.com/martintrojer/swayward/wiki/Testing-and-Conformance)
+encoding. Read [Testing and conformance](https://github.com/swayward-wm/swayward/wiki/Testing-and-Conformance)
 before relying on an untested client behavior.

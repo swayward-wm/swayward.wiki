@@ -2,11 +2,11 @@
 
 `Cargo.toml` is the source of truth for the public version. Swayward uses
 three-part Semantic Versioning. Add a hyphenated suffix for a prerelease, such
-as `26.9.0-beta.1`. The version follows swayward releases. It does not claim
+as `26.10.0-beta.1`. The version follows swayward releases. It does not claim
 parity with the niri version in `docs/FORK-BASE.md`.
 
 Tag releases as `swayward-v<version>`, for example
-`swayward-v26.9.0-beta.1`. Do not use an unprefixed `v<version>` tag. The
+`swayward-v26.10.0-beta.1`. Do not use an unprefixed `v<version>` tag. The
 repository retains niri tags and fetches new niri tags for every upstream
 merge, so an unprefixed swayward tag can collide with an upstream tag.
 
@@ -21,9 +21,9 @@ second changelog file that can disagree with the releases.
 2. Run `cargo check --workspace` to update the workspace package versions in
    `Cargo.lock`.
 3. Update the swayward dependency pins in workspace manifests.
-4. Set `pkgver` in `contrib/PKGBUILD`. For a prerelease, replace the hyphen
-   with a dot because Arch reserves hyphens for package metadata. Keep
-   `_tagver` equal to the Cargo version.
+4. Set `pkgver` in `contrib/PKGBUILD`. For a prerelease, remove the hyphen
+   and dots from its suffix (`26.10.0-beta.1` becomes `26.10.0beta1`) so Arch
+   sorts it before `26.10.0`. Keep `_tagver` equal to the Cargo version.
 5. Run `makepkg --printsrcinfo > .SRCINFO` from `contrib/` in an Arch
    environment.
 6. Update public examples that pin the released `swayward-ipc` version.
@@ -85,8 +85,9 @@ git push origin "swayward-v$version"
 Do not amend the commit, move the tag, or merge another change after this
 point.
 
-Run the **Prepare release** workflow from the Actions tab. Select the tag you
-just pushed as the workflow ref and enter the version without
+Run the **Prepare release** workflow from the Actions tab. This workflow is the
+only current distribution channel; COPR and AUR publication come later. Select
+the tag you just pushed as the workflow ref and enter the version without
 `swayward-v`. The workflow rejects any other ref or inconsistent version. It
 builds and tests on the target distributions, then drafts a GitHub release
 with generated release notes and these files:
@@ -129,13 +130,15 @@ a separate post-beta step:
 - **Fedora**: publish `swayward.spec.rpkg` through COPR when the package has
   survived real installations.
 - **Arch**: publish the checked `contrib/PKGBUILD` and `contrib/.SRCINFO` to
-  the AUR. See [AUR.md](https://github.com/martintrojer/swayward/blob/main/contrib/AUR.md).
+  the AUR. See [AUR.md](https://github.com/swayward-wm/swayward/blob/main/contrib/AUR.md).
 - **Nix**: the flake tracks the repository, so the tag is enough.
 
 ## Publish swayward-ipc
 
 `swayward-ipc` is a library crate that other tools can use to speak sway's IPC
-protocol:
+protocol. It is not published for beta1: its manifest sets `publish = false`.
+Reconsider publication at the first stable release, then remove that line and
+run:
 
 ```sh
 cargo publish -p swayward-ipc

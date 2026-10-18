@@ -18,18 +18,11 @@ Those are reasons to be curious, not evidence that sway made the wrong choices.
 
 ### Is this AI slop?
 
-Fair question. swayward was built largely with AI assistance. That is stated
-plainly because hiding it would be dishonest, not because it is a feature.
-
-The answer is executable evidence: i3's test files are vendored without edits
-to their assertions, sway compatibility claims cite sway's C source, generated
-tree operations search for broken invariants, and release packages must install
-and run in clean distro containers. The Linux kernel's rule applies here too:
+Fair question. swayward was built largely with AI assistance. A human reviews
+every change and is responsible for it, following the Linux kernel's rule that
 [AI does not sign off](https://www.kernel.org/doc/html/next/process/coding-assistants.html).
-A human reviews the work and is responsible for it.
-
-Do not trust us because we say the process was careful. Check the evidence.
-“The agents seemed very confident” is not one of the checks.
+swayward has a very extensive suite of tests, and [Testing and
+conformance](Testing-and-Conformance) publishes all of it.
 
 ### How can I trust a new compositor?
 
@@ -37,28 +30,20 @@ You should not trust one on introduction. A compositor crash takes the whole
 session with it, so swayward tries to earn a test run before it asks for a daily
 driver.
 
-The suite includes:
-
-- i3's upstream tests, vendored byte for byte and run against a real headless
-  compositor, real Wayland clients, and sway-shaped IPC;
-- reply schemas and selected values captured from sway, plus row-by-row checks
-  against sway's C source;
-- randomized container-tree operations, with every found failure kept as a
-  fast regression seed;
-- clean-container installation tests for the Ubuntu tarball, `.deb`, Fedora
-  RPM, and Arch package;
-- CI checks for the supported Rust version, Clippy, formatting, feature
-  combinations, the config translator, documentation links, and visual-test
-  compilation.
+swayward has a very extensive suite of tests. It runs i3's own test suite
+unchanged, compares IPC replies with captures from real sway, and drives the
+container tree with randomized operations. [Testing and
+conformance](Testing-and-Conformance) lists every part with its current
+numbers. The release workflow also installs every package in a clean
+container before it drafts a release.
 
 This is not a comparison with anyone else's engineering. It is how a young
 compositor pays for asking you to risk a session on it.
 
-It is also not proof that swayward is ready for your machine. Hardware coverage
-and time in live sessions remain thin. The suite is why we think the early beta
-is worth testing, not why we think testing is finished. The current counts and
-the limits of the oracle are explained in [Testing and
-conformance](Testing-and-Conformance).
+It is also not proof that swayward is ready for your machine. Beyond the
+maintainer's two work machines, hardware coverage and time in live
+sessions remain thin. The suite is why we think the early beta
+is worth testing, not why we think testing is finished.
 
 ### Doesn't SwayFX already do this?
 
@@ -134,7 +119,7 @@ second source of truth.
 
 Swayward therefore keeps KDL and ships `swayward-sway-to-kdl` to migrate sway,
 i3, and SwayFX configurations. The translator refuses directives it cannot
-preserve instead of quietly dropping them. See [Migrate a sway config](https://github.com/martintrojer/swayward/wiki/SWAY_CONFIG_MIGRATION).
+preserve instead of quietly dropping them. See [Migrate a sway config](https://github.com/swayward-wm/swayward/wiki/SWAY_CONFIG_MIGRATION).
 
 ### How can swayward claim sway compatibility when its config is different?
 
@@ -167,9 +152,11 @@ immediate problem.
 
 ### Is swayward ready for daily use?
 
-It is an early beta. It runs real sessions, but hardware coverage and outside
-use are still thin. Try it if you know how to recover from a broken compositor
-session and can report what happened.
+It is an early beta. The maintainer's two work machines run it as their daily
+session, both Fedora 44: one monitor with Waybar and kanshi, and two monitors
+with DankMaterialShell and outputs configured in `config.kdl`. Outside those two
+desks, hardware coverage and outside use are still thin. Try it if you know how
+to recover from a broken compositor session and can report what happened.
 
 Keep another compositor or desktop installed. Do not make swayward the only way
 into a machine you need today.
@@ -178,7 +165,9 @@ into a machine you need today.
 
 Enough of sway's IPC exists for real clients such as Waybar and `swaymsg`, but
 the surface is incomplete. Unsupported requests and commands return explicit
-failures rather than convincing-looking partial data.
+failures rather than convincing-looking partial data. Swayward supports sway's
+floating container groups: a split, tabbed, or stacked container can move,
+fullscreen, become sticky, or enter the scratchpad as one recursive root.
 
 Read [Sway compatibility](Sway-Compatibility) for the current boundary.
 Read [Differences from sway](Differences-from-Sway) before migrating a
@@ -192,8 +181,7 @@ Wayland clients; it does not rewrite assertions to make swayward pass.
 
 It does not prove a compatibility percentage, smooth animations, delayed-client
 behaviour, or support for X11 structures that sway itself does not expose.
-[Testing and conformance](Testing-and-Conformance) explains both the
-measurements and their limits.
+[Testing and conformance](Testing-and-Conformance) has the current numbers.
 
 ### Why are some i3 tests skipped or unreached?
 
@@ -202,8 +190,9 @@ parser, or tree nodes sway does not have. Those cannot honestly prove sway
 compatibility.
 
 Permanent skips are itemised with a reason and a citation. Failures and
-unreached assertions remain work. The machine-readable source is
-[`coverage.toml`](https://github.com/martintrojer/swayward/blob/main/tests/i3/coverage.toml).
+unreached assertions remain work. [Testing and
+conformance](Testing-and-Conformance#in-process-run) explains how they are
+recorded.
 
 ### Can I try it without replacing my current compositor?
 
@@ -227,7 +216,7 @@ swayward validate -c ~/.config/swayward/config.kdl
 ```
 
 The translator prints source-located errors for directives it cannot preserve.
-The [migration guide](https://github.com/martintrojer/swayward/wiki/SWAY_CONFIG_MIGRATION) explains the remaining manual
+The [migration guide](https://github.com/swayward-wm/swayward/wiki/SWAY_CONFIG_MIGRATION) explains the remaining manual
 work.
 
 ### Do Waybar and sway tools work?
@@ -251,24 +240,25 @@ Remote control and input injection are not implemented.
 
 ### Which distributions have packages?
 
-The release workflow builds an Ubuntu 24.04 `.deb`, one RPM for each supported
-Fedora release, and an Arch package, then installs each one in a clean
-container before drafting the release. It also builds an Ubuntu 24.04 binary
-tarball.
+No public beta release exists yet. The release workflow is ready to build an
+Ubuntu 24.04 `.deb`, one RPM for each supported Fedora release, an Arch package,
+and an Ubuntu 24.04 binary tarball. It installs each package in a clean container
+before drafting the release.
 
 The repository also provides a Nix flake. Install the current source with
-`nix profile install github:martintrojer/swayward`, or use the flake as a NixOS
-input. `nix flake check` runs the full test suite, including the vendored i3
-conformance oracle.
+`nix profile install github:swayward-wm/swayward`, or use the flake as a NixOS
+input. `nix flake check` runs the test suite.
 
-No public beta release exists yet. COPR and AUR publication are deliberately
-waiting until the release-page packages have survived real installations. We
-would prefer the first package review not double as the first installation
-test, thrilling though that would be.
+Until beta 1 is published, use the Nix flake or [build from
+source](https://github.com/swayward-wm/swayward/blob/main/docs/BUILDING.md).
+COPR and AUR publication are deliberately waiting until the release-page
+packages have survived real installations. We would prefer the first package
+review not double as the first installation test, thrilling though that would
+be.
 
 ### Where should I report a difference from sway?
 
-[Open an issue](https://github.com/martintrojer/swayward/issues) with the command
+[Open an issue](https://github.com/swayward-wm/swayward/issues) with the command
 or request, the result, what sway does, and enough configuration to reproduce
 it. A short failing example is better than a broad compatibility claim.
 
@@ -288,7 +278,7 @@ windows as tiled.
 
 By default, the focus ring and border are solid rectangles behind windows.
 Enable `prefer-no-csd`, or set `draw-border-with-background false` in a window
-rule. See [Window rules](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#draw-border-with-background).
+rule. See [Window rules](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#draw-border-with-background).
 
 ### How do I round window corners?
 

@@ -2,34 +2,10 @@ The tutorial is over. This page is the dry lookup table we carefully removed
 from its path. Keep it nearby while muscle memory negotiates the change of
 management.
 
-## Reading the matrix
-
-Swayward shows you the tree in **tab titles** when a container has only one child but sits inside wrapper containers. The shorthand:
-
-| Symbol | Meaning |
-| --- | --- |
-| `H[ … ]` | splith container |
-| `V[ … ]` | splitv container |
-| `T[ … ]` | tabbed container |
-| `S[ … ]` | stacked container (like tabbed but vertical title list) |
-| bare name | a leaf window |
-
-So `H[T[Alacritty]]` = an H container, holding a T container, holding one Alacritty window. Three nodes nested; only one is visible.
-
-### What to do about orphans
-
-Usually nothing. They don't affect rendering, focus navigation, or resize. They only bite when:
-
-- A split key surprises you (an extra wrapper changes what "the parent" is)
-- Move-window has more layers to escape than expected
-- A layout toggle changes scope you didn't intend
-
-The fix in all cases is the same one tool: `Mod+A` to navigate to the right scope first.
-
 ## Cheat sheet
 
 Every binding below is in
-[`resources/default-config.kdl`](https://github.com/martintrojer/swayward/blob/main/resources/default-config.kdl). Rows
+[`resources/default-config.kdl`](https://github.com/swayward-wm/swayward/blob/main/resources/default-config.kdl). Rows
 marked *(unbound by default)* name a command swayward implements but ships no
 key for. Bind those yourself.
 
@@ -62,7 +38,7 @@ key for. Bind those yourself.
 | `Mod+S` | Set the parent layout to stacking |
 | `Mod+E` | Toggle the parent layout between splith and splitv |
 | `Mod+F` | Fullscreen toggle |
-| `Mod+Shift+Space` | Floating toggle, on a single window only |
+| `Mod+Shift+Space` | Floating toggle, for the focused window or container |
 
 ### Resize
 
@@ -110,13 +86,13 @@ equivalents and keep working while the session is locked.
 | Gesture | Action |
 | --- | --- |
 | `Mod` and left-drag | Move the window |
-| `Mod` and right-drag | Resize the window. Grab from a corner |
+| `Mod` and right-drag | Resize the window from the corner nearest the pointer, both ways at once |
 
 ### Inspect the tree
 
 ```
 # Compact view
-swaywardmsg -t get_tree -p | grep -E '"(name|layout)"'
+swaywardmsg -t get_tree | grep -E '"(name|layout)"'
 
 # Find an app's app_id
 swaywardmsg -t get_tree | jq -r '.. | select(.type?=="con" or .type?=="floating_con") | "\(.app_id // .window_properties.class // "?")  ::  \(.name)"'
@@ -130,4 +106,4 @@ swaywardmsg "[app_id=firefox] focus"
 
 ---
 
-[← Induction V: floating, scratchpad, and sticky windows](https://github.com/martintrojer/swayward/wiki/Tree-School:-Floating-and-Scratchpad) · [Back to Cult of the Tree](Sway-School)
+[← Induction V: floating, scratchpad, and sticky windows](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Floating-and-Scratchpad) · [Back to Cult of the Tree](Sway-School)

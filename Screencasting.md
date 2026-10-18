@@ -38,7 +38,7 @@ layer-rule {
 }
 ```
 
-Check [the corresponding wiki section](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#block-out-from) for more details and examples.
+Check [the corresponding wiki section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#block-out-from) for more details and examples.
 
 ### Dynamic screencast target
 
@@ -75,7 +75,7 @@ All dynamic casts share the same target, but new ones start out empty until the 
 
 <sup>Since: 25.02</sup>
 
-With `xdg-desktop-portal-gnome`, the [`is-window-cast-target=true` window rule](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#is-window-cast-target) matches windows targeted by an ongoing window screencast.
+With `xdg-desktop-portal-gnome`, the [`is-window-cast-target=true` window rule](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#is-window-cast-target) matches windows targeted by an ongoing window screencast.
 You use it with a special border color to clearly indicate screencasted windows.
 
 This also works for windows targeted by dynamic screencasts.

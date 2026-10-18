@@ -43,11 +43,17 @@ window-rule {
     default-window-height { fixed 500; }
     open-on-output "Some Company CoolMonitor 1234"
     open-on-workspace "chat"
+    open-on-workspace-number "3"
     open-maximized true
     open-maximized-to-edges true
     open-fullscreen true
     open-floating true
     open-focused false
+    sway-border "pixel"
+    sway-border-width 2
+    sway-floating-border "normal"
+    sway-floating-border-width 2
+    sway-for-window-command "mark --add example"
 
     // Properties that apply continuously.
     draw-border-with-background false
@@ -404,7 +410,7 @@ Before, it could only use the connector name.
 
 <sup>Since: 0.1.6</sup>
 
-Make the window open on a specific [named workspace](https://github.com/martintrojer/swayward/wiki/Configuration:-Named-Workspaces).
+Make the window open on a specific [named workspace](https://github.com/swayward-wm/swayward/wiki/Configuration:-Named-Workspaces).
 
 If such a workspace does not exist, the window will open on the currently focused workspace as usual.
 
@@ -416,6 +422,21 @@ window-rule {
     match app-id=r#"^org\.gnome\.Fractal$"#
 
     open-on-workspace "chat"
+}
+```
+
+#### `open-on-workspace-number`
+
+Make the window open on a workspace selected by sway's numeric workspace
+matching. Unlike `open-on-workspace`, this setting treats the argument as a
+workspace number and can resolve a named workspace whose number matches it. A
+later matching rule can replace a name assignment with a number assignment, or
+the reverse.
+
+```kdl
+window-rule {
+    match app-id=r#"^org\.gnome\.Fractal$"#
+    open-on-workspace-number "3"
 }
 ```
 
@@ -497,6 +518,37 @@ window-rule {
 }
 ```
 
+#### `sway-border`, `sway-border-width`, `sway-floating-border`, and `sway-floating-border-width`
+
+These properties set the initial sway border style and width. `sway-border`
+applies when the window opens tiled, and `sway-floating-border` applies when it
+opens floating. Use the styles `"normal"`, `"pixel"`, or `"none"`; widths are
+logical pixels.
+
+```kdl
+window-rule {
+    match app-id="^foot$"
+    sway-border "pixel"
+    sway-border-width 2
+    sway-floating-border "normal"
+    sway-floating-border-width 3
+}
+```
+
+#### `sway-for-window-command`
+
+Run a sway command against the new window after it maps. Repeat the node to run
+multiple commands in order. Use this for map-time actions that have no typed
+window-rule property.
+
+```kdl
+window-rule {
+    match app-id=r#"^spotify$"#
+    sway-for-window-command "move scratchpad"
+    sway-for-window-command "mark --add music"
+}
+```
+
 #### `open-focused`
 
 <sup>Since: 25.01</sup>
@@ -536,7 +588,7 @@ You can block out windows from xdg-desktop-portal screencasts.
 They will be replaced with solid black rectangles.
 
 This can be useful for password managers or messenger windows, etc.
-For layer-shell notification pop-ups and the like, you can use a [`block-out-from` layer rule](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#block-out-from).
+For layer-shell notification pop-ups and the like, you can use a [`block-out-from` layer rule](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#block-out-from).
 
 ![Screenshot showing a window visible normally, but blocked out on OBS.](./img/block-out-from-screencast.png)
 
@@ -631,7 +683,7 @@ Opacity is applied to every surface of the window individually, so subsurfaces a
 
 Also, focus ring and border with background will show through semitransparent windows (see `prefer-no-csd` and the `draw-border-with-background` window rule below).
 
-Opacity can be toggled on or off for a window using the [`toggle-window-rule-opacity`](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings#toggle-window-rule-opacity) action.
+Opacity can be toggled on or off for a window using the [`toggle-window-rule-opacity`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings#toggle-window-rule-opacity) action.
 
 ```kdl
 // Make inactive windows semitransparent.
@@ -735,7 +787,7 @@ window-rule {
 
 Set a scroll factor for all scroll events sent to a window.
 
-This will be multiplied with the scroll factor set for your input device in the [input section](https://github.com/martintrojer/swayward/wiki/Configuration:-Input#pointing-devices).
+This will be multiplied with the scroll factor set for your input device in the [input section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Input#pointing-devices).
 
 ```kdl
 // Make scrolling in Firefox a bit slower.
@@ -771,7 +823,7 @@ window-rule {
 
 Override the focus ring and border options for the window.
 
-These rules have the same options as the normal [`focus-ring` and `border` config in the layout section](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout#focus-ring-and-border), so check the documentation there.
+These rules have the same options as the normal [`focus-ring` and `border` config in the layout section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout#focus-ring-and-border), so check the documentation there.
 
 However, in addition to `off` to disable the border/focus ring, this window rule has an `on` flag that enables the border/focus ring for the window even if it was otherwise disabled.
 The `on` flag has precedence over the `off` flag, in case both are set.
@@ -798,7 +850,7 @@ window-rule {
 
 Override the shadow options for the window.
 
-This rule has the same options as the normal [`shadow` config in the layout section](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout#shadow), so check the documentation there.
+This rule has the same options as the normal [`shadow` config in the layout section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout#shadow), so check the documentation there.
 
 However, in addition to `on` to enable the shadow, this window rule has an `off` flag that disables the shadow for the window even if it was otherwise enabled.
 The `on` flag has precedence over the `off` flag, in case both are set.
@@ -820,7 +872,7 @@ window-rule {
 
 Override the tab indicator options for the window.
 
-Options in this rule match the same options as the normal [`tab-indicator` config in the layout section](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout#tab-indicator), so check the documentation there.
+Options in this rule match the same options as the normal [`tab-indicator` config in the layout section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout#tab-indicator), so check the documentation there.
 
 ```kdl
 // Make KeePassXC tab have a dark red inactive color.
@@ -912,7 +964,7 @@ Informs the window that it is tiled.
 Usually, windows will react by becoming rectangular and hiding their client-side shadows.
 Windows that snap their size to a grid (e.g. terminals like [foot](https://codeberg.org/dnkl/foot)) will usually disable this snapping when they are tiled.
 
-By default, swayward will set the tiled state to `true` together with [`prefer-no-csd`](https://github.com/martintrojer/swayward/wiki/Configuration:-Miscellaneous#prefer-no-csd) to improve behavior for apps that don't support server-side decorations.
+By default, swayward will set the tiled state to `true` together with [`prefer-no-csd`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Miscellaneous#prefer-no-csd) to improve behavior for apps that don't support server-side decorations.
 You can use this window rule to override this, for example to get rectangular windows with CSD.
 
 ```kdl
@@ -1002,7 +1054,7 @@ Other properties apply independently.
 >
 > This block also does not affect input-method pop-ups, such as Fcitx.
 >
-> For pop-ups created by your desktop shell or desktop components, use the corresponding [layer rule](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#popups).
+> For pop-ups created by your desktop shell or desktop components, use the corresponding [layer rule](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#popups).
 
 ```kdl
 // Blur the background behind pop-up menus in Nautilus.

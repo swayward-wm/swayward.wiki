@@ -10,10 +10,7 @@ serious engineering than serious naming, which feels healthy.
 
 ## The short version
 
-```
-Plan 9 (8½, rio, acme)  →  wmi  →  wmii  →  i3  →  sway  →  swayward
-        Bell Labs, ~1989     2003   2005   2009   2015      2026
-```
+![The family tree: Plan 9 leads to wmi, wmii, i3, sway and swayward. i3 is where the tree is invented and sway moves it to Wayland. Ion and larswm feed into wmi, dwm is wmii's sibling, i3-gaps and SwayFX fork off i3 and sway, and niri joins swayward as a second parent from a different direction](_assets/shots/lineage-v1.svg)
 
 With dwm, xmonad, awesome and others running alongside as cousins rather
 than ancestors, and niri arriving from a different direction entirely.

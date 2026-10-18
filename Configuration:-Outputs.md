@@ -199,7 +199,7 @@ VRR-capable.
 > [!NOTE]
 > Some drivers have various issues with VRR.
 >
-> If the cursor moves at a low framerate with VRR, try setting the [`disable-cursor-plane` debug flag](https://github.com/martintrojer/swayward/wiki/Configuration:-Debug-Options#disable-cursor-plane) and reconnecting the monitor.
+> If the cursor moves at a low framerate with VRR, try setting the [`disable-cursor-plane` debug flag](https://github.com/swayward-wm/swayward/wiki/Configuration:-Debug-Options#disable-cursor-plane) and reconnecting the monitor.
 >
 > If a monitor is not detected as VRR-capable when it should, sometimes unplugging a different monitor fixes it.
 >
@@ -304,7 +304,7 @@ output "SomeCompany UltrawideMonitor 1234" {
 }
 ```
 
-It accepts all the same options as [the top-level `layout {}` block](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout).
+It accepts all the same options as [the top-level `layout {}` block](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout).
 
 Boolean flags in output overrides accept explicit `true` and `false` values.
 

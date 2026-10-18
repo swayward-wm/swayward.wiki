@@ -49,7 +49,7 @@ Delay, in milliseconds, between the window receiving focus and getting "committe
 When you want to focus some window, you might end up focusing some unrelated windows on the way:
 
 - with keyboard navigation, the windows between your current one and the target one;
-- with [`focus-follows-mouse`](https://github.com/martintrojer/swayward/wiki/Configuration:-Input#focus-follows-mouse), the windows you happen to cross with the mouse pointer on the way to the target window.
+- with [`focus-follows-mouse`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Input#focus-follows-mouse), the windows you happen to cross with the mouse pointer on the way to the target window.
 
 The debounce delay prevents those intermediate windows from polluting the recent windows list.
 
@@ -165,7 +165,7 @@ recent-windows {
 }
 ```
 
-The recent windows binds have lower precedence than the [normal binds](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings), meaning that if you have <kbd>Alt</kbd><kbd>Tab</kbd> bound to something else in the normal binds, the `recent-windows` bind won't work.
+The recent windows binds have lower precedence than the [normal binds](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings), meaning that if you have <kbd>Alt</kbd><kbd>Tab</kbd> bound to something else in the normal binds, the `recent-windows` bind won't work.
 In this case, you can remove the conflicting normal bind.
 
 All binds in this section must have a modifier key like <kbd>Alt</kbd> or <kbd>Mod</kbd> because the recent windows switcher remains open only while you hold any modifier key.

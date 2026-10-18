@@ -9,7 +9,7 @@
 
 You can apply background effects to windows and layer-shell surfaces.
 These include blur, xray, saturation, and noise.
-They can be enabled in the `background-effect {}` section of [window](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#background-effect) rules.
+They can be enabled in the `background-effect {}` section of [window](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#background-effect) rules.
 
 ![Screenshot with blur](./img/blur.png)
 
@@ -43,20 +43,20 @@ layer-rule {
 }
 ```
 
-Blur enabled via the window rule will follow the window corner radius set via [`geometry-corner-radius`](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#geometry-corner-radius).
+Blur enabled via the window rule will follow the window corner radius set via [`geometry-corner-radius`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#geometry-corner-radius).
 On the other hand, blur enabled through `ext-background-effect` will exactly follow the shape requested by the window.
 If the window or layer has clientside rounded corners or other complex shape, it should set a corresponding blur shape through `ext-background-effect`, then it will get correctly shaped background blur without any manual swayward configuration.
 
 Windows can also blur their pop-up menus using `ext-background-effect`.
-On the swayward side, you can do it with a `popups` block inside [`window-rule`](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#popups) and [`layer-rule`](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#popups).
+On the swayward side, you can do it with a `popups` block inside [`window-rule`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#popups) and [`layer-rule`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#popups).
 See those wiki pages for examples and limitations.
 
-Global blur settings are configured in the [`blur {}` config section](https://github.com/martintrojer/swayward/wiki/Configuration:-Miscellaneous#blur) and apply to all background blur.
+Global blur settings are configured in the [`blur {}` config section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Miscellaneous#blur) and apply to all background blur.
 
 ### Xray
 
 Xray makes the window background "see through" to your wallpaper, ignoring any other windows below.
-You can enable it with `xray true` background effect [window](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#background-effect) rule.
+You can enable it with `xray true` background effect [window](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#background-effect) rule.
 
 Xray is automatically enabled by default if any other background effect (like blur) is active.
 This is because it's much more efficient: with xray active, swayward only needs to blur the background once, and then can reuse this blurred version with no extra work (since the wallpaper changes very rarely).

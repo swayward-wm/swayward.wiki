@@ -14,8 +14,8 @@ small book and developed opinions.
 
 - [Get started](Getting-Started): install swayward and start a session.
 - [Cult of the Tree](Sway-School): learn the container tree in five short induction classes.
-- [Configure swayward](https://github.com/martintrojer/swayward/wiki/Configuration:-Introduction).
-- [Migrate a sway configuration](https://github.com/martintrojer/swayward/wiki/SWAY_CONFIG_MIGRATION).
+- [Configure swayward](https://github.com/swayward-wm/swayward/wiki/Configuration:-Introduction).
+- [Migrate a sway configuration](https://github.com/swayward-wm/swayward/wiki/SWAY_CONFIG_MIGRATION).
 - Check [sway compatibility](Sway-Compatibility) and
   [differences from sway](Differences-from-Sway).
 - [Connect sway IPC tools](IPC).
@@ -24,8 +24,8 @@ small book and developed opinions.
 
 The induction classes are the fun part. This is the part where the rectangles are Rust, and someone still has to read the diff.
 
-Read [Developing swayward](https://github.com/martintrojer/swayward/wiki/Development:-Developing-swayward) before changing
-the compositor. The [design principles](https://github.com/martintrojer/swayward/wiki/Development:-Design-Principles)
+Read [Developing swayward](https://github.com/swayward-wm/swayward/wiki/Development:-Developing-swayward) before changing
+the compositor. The [design principles](https://github.com/swayward-wm/swayward/wiki/Development:-Design-Principles)
 describe the inherited architecture and project constraints.
 
 The tracked files in `docs/wiki/` are the source of this wiki. Submit documentation

@@ -66,7 +66,7 @@ The diagram is the teaching view. If you want the machine view too, and we
 always do, run:
 
 ```
-swaywardmsg -t get_tree -p | grep -E '"(name|layout)"' | head -40
+swaywardmsg -t get_tree | grep -E '"(name|layout)"' | head -40
 ```
 
 Read the output as nested boxes:
@@ -191,7 +191,7 @@ Now opening a new terminal places it inside the new splitv (next sibling of A):
 A split key never stacks wrapper on wrapper. After the first press the focused window is an only child of a `splith` or `splitv`, so every later press only rewrites that parent's layout. Hit `Mod+V` ten times in a row and the tree after the tenth press matches the tree after the first. This is why ten anxious split-key presses do not produce a geological record
 of our indecision.
 
-What a split key does **not** do is skip the wrap when the layout already matches. Focused on A in `splith [ A B C ]`, `Mod+B` still wraps A in a fresh `splith`, because A has siblings. Sway wraps there too (`sway/sway/tree/container.c:1565-1621`).
+What a split key does **not** do is skip the wrap when the layout already matches. Focused on A in `splith [ A B C ]`, `Mod+B` still wraps A in a fresh `splith`, because A has siblings. Sway wraps there too.
 
 ### The full table
 
@@ -236,4 +236,4 @@ The first `Mod+V` wrapped the focused window in a splitv. From then on that wind
 
 ---
 
-[← Induction I: windows and focus](https://github.com/martintrojer/swayward/wiki/Tree-School:-Windows-and-Focus) · [Induction III: focus the container →](https://github.com/martintrojer/swayward/wiki/Tree-School:-Focus-the-Container)
+[← Induction I: windows and focus](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Windows-and-Focus) · [Induction III: focus the container →](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Focus-the-Container)

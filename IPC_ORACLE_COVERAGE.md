@@ -1,10 +1,34 @@
-This reference records what `src/tests/ipc.rs` verifies against sway and where it can still accept an incompatible reply. Treat each entry as narrow: a caught mutation proves only the listed behavior.
+This reference records what `src/tests/ipc/` verifies against sway and where it can still accept an incompatible reply. Treat each entry as narrow: a caught mutation proves only the listed behavior.
+
+This page describes swayward's focused in-process mutation checks, one part of
+a very extensive test suite. [Testing and
+conformance](https://github.com/swayward-wm/swayward/wiki/Testing-and-Conformance)
+describes the whole suite and has the black-box oracle results.
+
+## Why we break things on purpose
+
+A green test suite tells you the tests passed. It doesn't tell you they'd notice if the code were wrong. A test that compares a reply against itself, or checks one field and waves the other forty through, stays green whatever the compositor sends. It feels like evidence and isn't.
+
+Mutation testing is the cheap way to find out. Break the code on purpose, in one small specific way: return `{}` where a real reply belongs, flip a flag, drop an event. Run the suite. If a test fails, the suite noticed. If everything stays green, that behaviour isn't actually protected, however many tests mention it.
+
+It matters more here than usual, because the whole promise is that sway's clients can't tell the difference. A reply that's subtly wrong still parses, so the client fails somewhere else with nothing pointing back at us. The only way to trust the IPC tests is to watch them catch a lie.
+
+### Reading the table
+
+- **Mutation** is the one deliberate break for that row.
+- **Result** says whether the suite noticed. **Caught** means at least one IPC test failed on the broken code. Where it gives numbers, such as `Caught: 23 passed, 1 failed`, that is the suite's tally with the mutation in place, and the failures are the ones that did the catching. `Caught: focused … test failed` means the named focused test was the one that noticed. A row where the suite stayed green would read as accepted. Every row here is caught, but that proves less than it sounds.
+- **Boundary** is the part to actually read. It says what the catching test checks, and just as usefully what it doesn't. `GET_VERSION`, for example, is caught for returning `{}`, but changing its `human_readable` string sailed straight through.
 
 ## Empirical method
 
 For each row, one emitter behavior was changed, `cargo test -p swayward --lib tests::ipc` was run, and the change was reverted. A nonzero result means at least one IPC test caught the mutation. An exit code of 0 means every IPC test accepted it. The whole-value fixture test also mutates every scalar that survives normalization and requires each mutation to change the comparison result.
 
 ## Coverage matrix
+
+The "Caught: N passed, M failed" tallies are historical: each records one
+mutation run against the IPC test suite as it stood when the row was written,
+which was much smaller than today's. They show that the mutation was caught,
+not the current test count. `contrib/test-census` reports current counts.
 
 | Surface | Mutation | Result | Boundary |
 |---|---|---:|---|
@@ -38,13 +62,12 @@ For each row, one emitter behavior was changed, `cargo test -p swayward --lib te
 | Rectangle roles | Set a window's `geometry` equal to its outer `rect` | Caught: focused test failed | `live_ipc_rectangle_roles_match_sway_relationships` compares the equality relationship between each leaf's outer and geometry rects with sway's nested-tree fixture. |
 | Rectangle roles | Set a window's `window_rect` equal to its outer `rect` | Caught: focused test failed | The focused test also requires the content box to remain contained within the outer box and to be strictly smaller in each dimension where sway's decorated fixture is smaller. |
 | Rectangle roles | Set a window's `deco_rect` equal to its outer `rect` | Caught: focused test failed | The focused test compares the equality relationship between each leaf's outer and decoration rects and requires decorated leaves to report a non-empty titlebar. |
+| Floating container groups | Flatten a floating split to its focused leaf, omit its recursive event, or serialize the hidden root as a leaf | Caught: focused command or event test failed | Headless tests float a split as one recursive root, apply criteria and layout commands to descendants, and move the root through fullscreen, sticky workspace transfer, and the scratchpad. The tests compare sway-shaped recursive trees and event order. They do not cover pointer drag or client-specific dialog behavior. |
 | Scratchpad branch | Remove the `__i3` output and `__i3_scratch` workspace | Caught: 18 passed, 6 failed | Both names and scratchpad presence are asserted. Scratchpad contents and focus/percent tests also depend on this branch. |
 
 ## What the fixture oracle does not mean
 
-<!-- compatibility-census:oracle-fixtures:start -->
 The 14 fixture scenarios cover `GET_TREE`, `GET_WORKSPACES`, and `GET_OUTPUTS`.
-<!-- compatibility-census:oracle-fixtures:end -->
 They do not cover every IPC message. For the one-window scenario, stable values
 in `GET_TREE`, `GET_WORKSPACES`, and `GET_OUTPUTS` are compared as complete
 parsed JSON subtrees. The normalization list is centralized in
@@ -71,11 +94,11 @@ order, whitespace, or numeric spelling. “Matches sway schema” therefore mean
 the tested JSON structure and selected semantics, not byte-for-byte payload
 identity.
 
-`contrib/check-sway-fixture-schema /path/to/sway` requires the checkout to be the
-commit pinned in `tests/fixtures/sway/schema-version.json`. It extracts the
+`.cache/sway-ipc-oracle/contrib/check-sway-fixture-schema /path/to/sway` requires the checkout to be the
+commit pinned in `sway-ipc/fixtures/schema-version.json` in the pinned oracle. It extracts the
 `GET_OUTPUTS`, output-node, native-view, and output-feature field sets from
-sway's serializers and compares them with representative fixtures. CI clones
-the pinned tag and runs this check, so a target-version bump cannot silently
+sway's serializers and compares them with representative fixtures. CI fetches
+the pinned commit and runs this check, so a target-version bump cannot silently
 reuse stale fixture schemas.
 
 Unsupported message types are now enumerated. `every_message_type_replies_and_leaves_the_connection_usable` walks 0..=13 plus 99, 100, 101, 102, 1000 and `u32::MAX`, and requires each to echo its request type, return parseable JSON, and be an object or array; anything outside sway's supported set must report `success: false`, and type 11 must equal sway's `IPC_SYNC` decline exactly. The connection must still serve a real request afterwards.
@@ -84,4 +107,4 @@ Unsupported message types are now enumerated. `every_message_type_replies_and_le
 
 ## Event fixture boundary
 
-`tests/fixtures/sway/events/` contains every documented workspace and window `change` value requested for the audit, plus `resize` and `default` mode payloads. The headless test exercises one deterministic event from each family. The remaining fixtures preserve real sway schemas but do not yet have one test per change value or semantic value checks beyond `change`.
+`sway-ipc/fixtures/events/` in the pinned oracle contains every documented workspace and window `change` value requested for the audit, plus `resize` and `default` mode payloads. The headless test exercises one deterministic event from each family. The remaining fixtures preserve real sway schemas but do not yet have one test per change value or semantic value checks beyond `change`.

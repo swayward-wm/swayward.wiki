@@ -34,5 +34,5 @@ window-rule {
 }
 ```
 
-See [Named workspaces](https://github.com/martintrojer/swayward/wiki/Configuration:-Named-Workspaces) for the KDL
+See [Named workspaces](https://github.com/swayward-wm/swayward/wiki/Configuration:-Named-Workspaces) for the KDL
 syntax inherited by swayward.

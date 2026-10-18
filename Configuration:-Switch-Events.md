@@ -14,7 +14,7 @@ switch-events {
 ```
 
 The syntax is similar to key bindings.
-Currently, only the [`spawn` action](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings#spawn) are supported.
+Currently, only the [`spawn` action](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings#spawn) are supported.
 
 > [!NOTE]
 > In contrast to key bindings, switch event bindings are *always* executed, even when the session is locked.

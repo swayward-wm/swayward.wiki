@@ -59,9 +59,8 @@ Then, the following dependencies are optional, but strongly recommended.
 Set them as automatically-installed optional dependencies, if possible.
 
 - `xwayland-satellite`: required to run X11 applications (Steam, Discord, etc.).
-- `xdg-desktop-portal-gnome`: the preferred backend for the integrated window and monitor picker, PipeWire streams, and dynamic cast target.
-- `xdg-desktop-portal-gtk`: the fallback backend and the provider for Access and Notification in `swayward-portals.conf`.
-- `nautilus`: the FileChooser implementation used by `xdg-desktop-portal-gnome` 47 and later. Without Nautilus, explicitly route FileChooser to `gtk`.
+- `xdg-desktop-portal-gtk`: the default backend for file choosers, printing, settings, and other general desktop portals.
+- `xdg-desktop-portal-gnome`: the capture backend for the integrated window and monitor picker, PipeWire streams, and dynamic cast target.
 - `gnome-keyring`: the Secret portal provider in `swayward-portals.conf`.
 
 `xdg-desktop-portal-wlr` is an optional, less integrated fallback for ScreenCast and Screenshot. Do not make it the package default: swayward deliberately retains niri's GNOME portal integration for its window picker and dynamic cast target.
@@ -69,7 +68,7 @@ Set them as automatically-installed optional dependencies, if possible.
 Working hardware acceleration is required for running swayward.
 - Some notification daemon like `mako`, generally required for apps to work correctly.
 
-Finally, you may want to auto-install some of the applications bound in swayward's [default configuration file](https://github.com/martintrojer/swayward/blob/main/resources/default-config.kdl) (search for `spawn`), such as `alacritty` and `fuzzel`.
+Finally, you may want to auto-install some of the applications bound in swayward's [default configuration file](https://github.com/swayward-wm/swayward/blob/main/resources/default-config.kdl) (search for `exec` and `spawn`), such as `foot`, `fuzzel`, and `swaylock`.
 
 ### Running tests
 
@@ -96,25 +95,31 @@ You may also want to set the `RUN_SLOW_TESTS=1` environment variable to run the 
 
 ### Version string
 
-The swayward version string includes its version and commit hash:
+The swayward version string includes its public version and git description.
+The description also keeps the niri release at the merge base visible:
 
 ```
 $ swayward --version
-swayward 25.01 (e35c630)
+swayward beta1 (v26.04-183-ga0cebbd2)
 ```
 
-When building in a packaging system, there's usually no repository, so the commit hash is unavailable and the version will show "unknown commit".
-In this case, please set the commit hash manually:
+The public version is the human release name, such as `beta1`. Cargo's package
+version is the same swayward release as ordered Semantic Versioning, such as
+`26.10.0-beta.1`; it no longer tracks the niri merge-base version.
+
+When building in a packaging system, there's usually no repository, so the git description is unavailable and the version will show "unknown commit".
+In this case, please set it manually:
 
 ```
 $ export SWAYWARD_BUILD_COMMIT="e35c630"
 ...proceed to build swayward
 ```
 
-You can also override the version string entirely, in this case please make sure the corresponding swayward version stays intact:
+You can also override the version string entirely. Preserve the public
+swayward version and the source description:
 
 ```
-$ export SWAYWARD_BUILD_VERSION_STRING="25.01-1 (e35c630)"
+$ export SWAYWARD_BUILD_VERSION_STRING="beta1 (v26.04-183-ga0cebbd2)"
 ...proceed to build swayward
 ```
 

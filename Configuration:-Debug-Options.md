@@ -3,7 +3,7 @@
 swayward has several options that are only useful for debugging, or are experimental and have known issues.
 
 > [!CAUTION]
-> These options are **not** covered by the [config breaking change policy](https://github.com/martintrojer/swayward/wiki/Configuration:-Introduction#breaking-change-policy).
+> These options are **not** covered by the [config breaking change policy](https://github.com/swayward-wm/swayward/wiki/Configuration:-Introduction#breaking-change-policy).
 > They can change or stop working at any point with little notice.
 
 ```kdl
@@ -280,7 +280,7 @@ Most of the time, these fresh tokens will have invalid serials, because the app 
 By default, swayward ignores xdg-activation tokens with invalid serials, to prevent windows from randomly stealing focus.
 This debug flag makes swayward honor such tokens, making the aforementioned widely-used apps get focus when clicking on their tray icon or notification.
 
-Use the [`on-xdg-activate` window rule](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#on-xdg-activate) to control what swayward does for individual windows when it accepts an xdg-activation request.
+Use the [`on-xdg-activate` window rule](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#on-xdg-activate) to control what swayward does for individual windows when it accepts an xdg-activation request.
 
 Amusingly, clicking on a notification sends the app a perfectly valid activation token from the notification daemon, but these apps seem to ignore it.
 Maybe in the future these apps/toolkits (Electron, Qt) are fixed, making this debug flag unnecessary.
@@ -312,10 +312,9 @@ debug {
 <sup>Since: 25.08</sup>
 
 Some clients (notably, Chromium- and Electron-based, like Teams or Slack) erroneously use the Activated xdg window state instead of keyboard focus for things like deciding whether to send notifications for new messages, or for picking where to show an IME popup.
-swayward keeps the Activated state on unfocused workspaces and invisible tabbed windows (to reduce unwanted animations), surfacing bugs in these applications.
+swayward drops the Activated state for unfocused windows, matching sway.
 
-Set this debug flag to work around these problems.
-It will cause swayward to drop the Activated state for all unfocused windows.
+Disable this debug flag to retain niri's behavior of keeping the Activated state on unfocused workspaces and invisible tabbed windows, which can reduce unwanted animations.
 
 ```kdl
 debug {

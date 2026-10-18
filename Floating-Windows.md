@@ -39,5 +39,5 @@ While a floating window has focus, directional move and resize operations act
 on that window rather than on the tree.
 
 Set `default-floating-position` in a [window
-rule](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#default-floating-position) to choose an
+rule](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#default-floating-position) to choose an
 initial position.

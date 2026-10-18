@@ -2,7 +2,23 @@ This reference lists user-visible differences from sway. It does not list
 internal changes inherited from the niri fork. See
 [Divergence from upstream niri](DIVERGENCE) for that engineering ledger.
 
-Each entry is one of three kinds, because they need different things from you:
+Start here. If a row sounds relevant to your setup, its details include the
+exact behaviour, the reason for it, and the sway source citations. [Testing and
+conformance](https://github.com/swayward-wm/swayward/wiki/Testing-and-Conformance#intentional-differences-from-sway)
+explains how the tests encode these differences.
+
+| Deviation | What you will notice | Details |
+|-----------|----------------------|---------|
+| KDL configuration | Sway config files need translation. A few settings and defaults have no exact KDL spelling. | [Configuration](#configuration) |
+| No managed bar | Swayward does not launch swaybar or read a `bar {}` block. Configure a layer-shell bar directly. | [Bars](#bars) |
+| GNOME portal backend | The GNOME backend is the default, with `xdg-desktop-portal-wlr` available as a fallback. | [Desktop integration](#desktop-integration) |
+| Reload keeps display changes | A display change made by a protocol client survives `reload` unless the file changes the output settings. | [Reload and transient output configuration](#reload-and-transient-output-configuration) |
+| Malformed IPC frames | A malformed IPC client is disconnected or receives a failure instead of waiting indefinitely. | [Malformed IPC frames](#malformed-ipc-frames) |
+| Layout and Xwayland limits | Scrollable tiling, some i3-only structures, and full X11 identity are not available. Global fullscreen covers one output. | [Layout and Xwayland](#layout-and-xwayland) |
+| Views hidden under fullscreen | `GET_TREE` reports the current layout's share and border for a view hidden behind a fullscreen container, where sway reports state it never rearranged. | [Views hidden under a fullscreen container](#views-hidden-under-a-fullscreen-container) |
+
+The details use three labels, because each kind needs something different from
+you:
 
 - **Config format.** The behaviour exists; the way you ask for it differs,
   because swayward is configured in KDL rather than sway's format. The
@@ -34,6 +50,16 @@ binds {
 
 Swayward also retains typed niri actions for features outside the current sway
 command subset.
+
+### Mod3 and Mod5 binding names
+
+**Config format.**
+
+Sway matches `Mod3` and `Mod5` against the corresponding raw XKB modifier masks.
+Smithay's public modifier state exposes ISO level shifts instead, so swayward
+maps `Mod3` to `ISO_Level5_Shift` and `Mod5` to `ISO_Level3_Shift`. This matches
+the conventional XKB assignments but can differ with a custom modifier map.
+Use the explicit ISO names when that distinction matters.
 
 ### Include command substitution
 
@@ -77,12 +103,42 @@ manual conversion because swayward cannot express output-only warping without
 also enabling within-output window warps.
 
 **Runtime commands.** The `focus_follows_mouse`, `mouse_warping` and
-`floating_modifier` commands do store sway's full state at runtime, including
-`always`, the `output`/`container` distinction and the floating modifier's
-inverse bit. Only the KDL config file is narrower: it has no spelling for
-those modes, so a config file can reach sway's `yes` and nothing more. Runtime
-state set by a command is therefore discarded by `reload`, which is also
-sway's behavior for a command that the config file does not repeat.
+`floating_modifier` commands store sway's full state at runtime. The KDL config
+can also store the floating modifier and its inverse bit, so that state survives
+`reload`. The config has no spelling for `focus_follows_mouse always` or the
+`mouse_warping output`/`container` distinction; those runtime states are reset
+by `reload`, as they are in sway when the config file does not repeat them.
+
+### Urgency timeout default
+
+**Deliberate.**
+
+Swayward clears a window's urgency hint after 500 ms when it becomes visible,
+matching sway's `force_display_urgency_hint` default. Older swayward releases
+used 0 ms; set `urgent-timeout-ms 0` to retain immediate clearing.
+
+### Window activation policy
+
+**Config format.**
+
+Swayward now defaults XDG activation requests to `urgent`, matching sway. Users
+who relied on the previous fallback, which focused requests carrying a valid
+serial, can restore it with `focus-on-window-activation "smart"`.
+
+### Resizing from the gap between windows
+
+**Deliberate.**
+
+Sway resizes a window when you left-drag its border
+(`sway/input/seatop_default.c:396-410`), and so does swayward, under
+`input { border-resize }`, on by default. A borderless sway setup has nothing to
+drag: the gap between windows belongs to the workspace and ignores the press.
+
+Swayward adds `input { gap-resize }`, off by default, which makes the gap
+between two tiled windows a resize handle as well. It follows the border
+drag's rules: left button with no modifier, only an edge shared with a
+neighbour (outer gaps never resize), and the same resize cursor. It serves
+setups that use niri's focus ring instead of sway borders.
 
 ### Client titlebar colors
 
@@ -121,7 +177,8 @@ mode as `smart-borders`, so later `smart_borders` directives can override the
 smart flag without changing the edge mode. The translator accepts all six
 `hide_edge_borders` values and sway's `smart_borders` values. It keeps every
 `--i3` form fail-loud because the titlebar model has no singleton suppression
-setting. Swayward's shipped 4 px border and 16 px gaps remain unchanged.
+setting. Swayward's shipped 4 px border remains unchanged. Gaps now default to zero,
+matching sway; set `layout { gaps 16; }` to restore the older swayward default.
 
 ## Bars
 
@@ -137,31 +194,40 @@ bars. A non-empty payload names a bar ID. Because no ID can exist, swayward
 returns `{"success":false,"error":"No bar with that ID"}`, matching sway's
 missing-ID response instead of returning the list-shaped empty result.
 
-Configure Waybar directly as an external layer-shell client. Waybar 0.15.0 was
-tested manually with its `sway/workspaces`, `sway/window`, and `sway/mode`
-modules. The test used a nested compositor and is not part of the automated
-suite. Users lose swaybar configuration through compositor config and IPC,
+The runtime `bar` command answers as sway answers with no bar configured.
+`bar mode <mode> [<id>]` and `bar hidden_state <state> [<id>]` apply to every
+configured bar, so with none they succeed without effect, whatever the value
+(`sway/sway/commands/bar/mode.c:40-77`;
+`sway/sway/commands/bar/hidden_state.c:36-74`). Any other bare subcommand
+returns sway's `No bar defined.`. `bar <id> <subcommand>` would create a bar
+and launch swaybar (`sway/sway/commands/bar.c:60-136`), so swayward refuses it.
+
+Configure Waybar directly as an external layer-shell client. Fedora Waybar
+0.15.0 is covered by the opt-in `contrib/probe-waybar-sway` nested-session
+probe with its `sway/workspaces`, `sway/window`, and `sway/mode` modules. The
+probe is not part of the required Cargo suite. Users lose swaybar configuration
+through compositor config and IPC,
 including bar outputs, fonts, colors, status commands, and tray settings.
 
 ## Desktop integration
 
-### GNOME portal backend by default
+### GNOME portal backend for capture
 
 **Deliberate.**
 
 Sway ships no portal policy of its own; wlroots sessions conventionally use
-`xdg-desktop-portal-wlr`. Swayward instead defaults to
-`xdg-desktop-portal-gnome` in `resources/swayward-portals.conf`. The inherited
+`xdg-desktop-portal-wlr`. Swayward uses `xdg-desktop-portal-gnome` for
+ScreenCast and Screenshot in `resources/swayward-portals.conf`. The inherited
 Mutter interfaces provide an integrated window and monitor picker, PipeWire
-streams, and swayward's dynamic cast target. These features are a product
-reason for retaining niri's compositor foundation, so protocol compatibility
-does not determine the portal backend choice.
+streams, and swayward's dynamic cast target. GTK provides file choosers,
+printing, settings, and the other general desktop portals. These features are a
+product reason for retaining niri's compositor foundation, so protocol
+compatibility does not determine the capture backend choice.
 
 `xdg-desktop-portal-wlr` remains an optional fallback. It uses swayward's
 `wlr-screencopy` support but does not provide the GNOME window picker or dynamic
-cast target. With `xdg-desktop-portal-gnome` 47 or later, Nautilus provides the
-FileChooser implementation. Install Nautilus, or route only FileChooser to the
-GTK backend as documented in [Important software](Important-Software).
+cast target. RemoteDesktop is disabled because swayward does not implement
+remote control or input injection.
 
 ## IPC requests and commands
 
@@ -172,10 +238,16 @@ GTK backend as documented in [Important software](Important-Software).
 `GET_VERSION` uses sway's six-field reply schema: `human_readable`, `variant`,
 `major`, `minor`, `patch`, and `loaded_config_file_name`. Sway defines that
 schema in sway 1.12's `sway/sway/ipc-json.c:225-238`; the target tag and exact
-commit are recorded in `tests/fixtures/sway/schema-version.json`.
-Swayward reports its own variant and package version in those fields rather than
-claiming to be sway or i3. Therefore, i3's `193-ipc-version.t` assertion that
-the major version is always 4 does not apply.
+commit are recorded in `sway-ipc/fixtures/schema-version.json` in the pinned oracle.
+Swayward reports its own variant and public version rather than claiming to be
+sway or i3. `human_readable` contains the release name, such as `swayward beta1`,
+followed by `git describe` in parentheses; the description retains the niri base
+tag. The numeric fields are `1.0.0`: i3ipc and similar bindings deserialize them
+as integers, while swaymsg displays only `human_readable` and Waybar does not
+request `GET_VERSION`. Major 1 identifies the sway protocol family without
+claiming support for features introduced by a later sway minor release. Therefore,
+i3's `193-ipc-version.t` assertion that the major version is always 4 does not
+apply.
 
 `GET_INPUTS` reports sway's scalar `scroll_factor` when swayward's horizontal
 and vertical factors agree; when they differ, it reports sway's default 1.0
@@ -188,6 +260,78 @@ Commands outside the implemented subset return a sway-shaped `RUN_COMMAND`
 failure. See
 the [compatibility matrix](SWAY_COMPATIBILITY) for the supported subset and
 the [IPC oracle coverage](IPC_ORACLE_COVERAGE) for its test boundary.
+
+### Malformed IPC frames
+
+**Deliberate.**
+
+Sway waits when a client half-closes after sending a truncated header, a
+truncated payload, or a header with an oversized payload length. Its IPC read
+handler returns until `FIONREAD` reports a complete header or the declared
+payload length (`sway/sway/ipc-server.c:201-252`). Sway also leaves the
+connection open without replying to an unknown request type
+(`sway/sway/ipc-server.c:927-929`). An event type sent as a request, such as
+`0x80000000` (`IPC_EVENT_WORKSPACE`, `sway/include/ipc.h:27`), reaches the same
+default branch and gets no reply either. The wire-fuzz oracle records all five
+cases as timeouts.
+
+Swayward does not keep any of these waits. It closes a connection with an
+incomplete or oversized frame and returns a structured failure,
+`{"success": false, "error": "not implemented"}`, for an unknown request type
+or an event type sent as a request. A malformed client gets a failure or a
+closed socket, so it cannot hold a server task waiting forever. These five
+wire-fuzz cases differ on purpose, for safety:
+
+| Wire-fuzz case | Sway | Swayward |
+|---|---|---|
+| `truncated-header` | timeout | disconnect |
+| `truncated-payload` | timeout | disconnect |
+| `oversized-length` | timeout | disconnect |
+| `unknown-type` | timeout | structured failure |
+| `event-type-as-request` | timeout | structured failure |
+
+### Per-view rendering and idle policy commands
+
+**Command gap.**
+
+`allow_tearing` and `max_render_time` store sway's per-view value and report it
+in `GET_TREE` (`sway/commands/allow_tearing.c:6-25` and
+`sway/commands/max_render_time.c:6-32`). Sway applies a view's value only when
+its output enables tearing or has a render budget
+(`sway/desktop/output.c:150-185,253-268`). Both output settings default to
+off, and swayward refuses `output <name> allow_tearing` and
+`output <name> max_render_time`, so the view value never changes presentation. Swayward also serves no tearing-control protocol, so a
+view without an override reports `allow_tearing` false where sway reports the
+client's async hint.
+
+`inhibit_idle` is implemented with sway's focus, fullscreen, open, none, and
+visible user policies and composes with application idle-inhibitor protocol
+objects.
+
+The `opacity` command is implemented as mutable per-window state and multiplies
+window-rule opacity. Unlike the configured opacity, it remains effective in
+fullscreen, matching sway's scene-tree opacity.
+
+### Runtime mouse bindcodes
+
+**Command gap.**
+
+Swayward reads `bindcode` and `unbindcode` codes the way sway does: `strtol`
+truncated to an XKB keycode, refusing only `-1`
+(`sway/commands/bind.c:153-176`). A first key that names an evdev `BTN_*`
+code, such as `bindcode 272`, is a mouse binding in sway
+(`get_mouse_bindcode`, `sway/input/cursor.c:1228-1247`). Swayward refuses it
+because runtime bindings have no pointer-region model, rather than bind the code
+as a key that no keyboard sends.
+
+### Infinite output scale
+
+**Command gap.**
+
+`output <name> scale` accepts what sway's `strtof` accepts. `-1` leaves the scale
+unchanged and zero, negative, or NaN values select the automatic scale
+(`sway/config/output.c:180-182,526-533`). Swayward refuses `inf` with
+`Invalid scale.`, because sway passes an infinite scale to wlroots unchecked.
 
 ### Reload and transient output configuration
 
@@ -226,6 +370,23 @@ Swayward has no scrollable-tiling mode. It uses an i3-style nested container tre
 Niri's horizontal viewport and overview animations were retired because their
 layout no longer exists.
 
+### Retired niri column actions
+
+**Config format.**
+
+The typed KDL actions inherited from niri still use their old spellings, but
+the nested tree gives them sway-style tree meanings: left/right focus and move
+are directional tree operations; column index and first/last operations target
+the workspace root's children; consume and expel nest or unnest a node; column
+workspace and output moves move the focused node; and column width actions
+resize the focused node. Column display actions select the focused tree
+container's layout.
+
+The viewport-only `center-column` and `center-visible-columns` actions have no
+sway equivalent. They are accepted as no-ops for configuration compatibility.
+`center-window` still centers a floating window and is a no-op for tiled
+windows.
+
 ### Layout restoration
 
 **Command gap.**
@@ -255,21 +416,6 @@ reference (`sway/sway/sway.5.scd:102-415`).
 Swayward follows sway. The command parser returns a well-formed failure for
 `open`, as required by the IPC compatibility decisions Q1, Q8, and Q11. It does
 not create i3 empty containers.
-
-### Directional output moves do not wrap
-
-**Deliberate.**
-
-I3 wraps `move container to output <direction>` from the edge output to the
-opposite edge. Sway resolves the destination with
-`wlr_output_layout_adjacent_output` and returns no destination when no output is
-adjacent (`sway/sway/tree/output.c:316-330`; `sway/sway/commands/move.c:277-309`).
-Swayward follows sway, so the two wrap assertions in `512-move-wraps.t` are
-skipped. This behavior is independent of the `focus_wrapping` configuration.
-A sway 1.11 run with two horizontal headless outputs confirmed the source: the
-first `move container to output right` moved the view from x=0 to x=800. The
-second command failed with `Can't move an empty workspace`, and the view stayed
-at x=800.
 
 ### Workspace output lists
 
@@ -318,6 +464,34 @@ expectations in `524-move.t` therefore do not apply.
 This rule is distinct from splitting a singleton horizontal or vertical
 container. In that case, sway changes the existing parent layout instead of
 creating another container (`sway/sway/tree/container.c:1565-1582`).
+
+### Tiled drag-and-drop targets
+
+**Infrastructure gap.**
+
+Sway picks a tiled drop target in three passes
+(`sway/input/seatop_move_tiling.c:handle_motion_tiling`, sway 1.12):
+
+1. Over a container's titlebar, the drop joins that container's tab group.
+   Sway wraps the target in a tabbed container unless its parent is already
+   tabbed or stacked (lines 203-219, 353-358).
+2. Within 30 px of an edge perpendicular to an ancestor's layout, the drop
+   goes beside that ancestor (lines 221-268).
+3. Otherwise the drop splits the hovered view at its closest edge, within
+   30 percent of the view's smaller side, or swaps with it (lines 270-306).
+
+Swayward implements only the third pass. Dropping on a titlebar does not make
+a tab group, and dropping near the outer edge of a nested split cannot place
+the window beside the ancestor. Sway also treats a tabbed parent as horizontal
+and a stacked parent as vertical when matching the edge (line 322), so a left
+or right drop into a tabbed parent joins it. Swayward wraps the target in a
+new split instead.
+
+The gap stays open until the IPC oracle can capture pinned sway after a real
+pointer drag. Scripting the drag over IPC does not work: `seat - cursor set`
+only rebases the cursor, and the tiling-move seat operation has no rebase hook,
+so sway's tree never changes. Capturing the drag needs a
+`zwlr_virtual_pointer_v1` client in the oracle harness.
 
 ### Workspace names beginning with `__`
 
@@ -404,8 +578,8 @@ too deep in a sway-shaped tree.
 The adapter cannot remove this limit. Adding a synthetic parent only for i3
 tests would expose a hierarchy that real sway IPC clients never receive. The
 underlying behavior can instead be checked against the direct floating node in
-a temporary diagnostic or native test. The measured file list and assertion
-cost are maintained in [`tests/i3/README.md`](https://github.com/martintrojer/swayward/blob/main/tests/i3/README.md#floating-wrappers-are-i3-only).
+a temporary diagnostic or native test. `tests/i3/coverage.toml` records the
+current assertion classifications, which `contrib/coverage-report` summarizes.
 
 Sway also appends a newly floating container to its list
 (`sway/sway/tree/workspace.c:961-971`), while i3 inserts the wrapper at the front
@@ -423,7 +597,7 @@ output and its workspaces. The i3 IPC guide shows this hierarchy at
 Sway has no equivalent node. Its node types are root, output, workspace, and
 container (`sway/include/sway/tree/node.h:18-23`). Its `GET_TREE` serializer
 adds workspaces directly to output nodes (`sway/sway/ipc-json.c:854-894`). None
-of the 14 trees captured from real sway in `tests/fixtures/sway/*.tree.json`
+of the 14 trees captured from real sway in `sway-ipc/fixtures/*.tree.json` in the pinned oracle
 contains a `content` node. Swayward therefore follows sway, as required by the
 IPC compatibility decisions Q1 and Q8.
 
@@ -431,6 +605,158 @@ The i3 conformance adapter does not synthesize this node. Fabricating a node in
 the adapter would make an upstream assertion observe a tree that a real sway IPC
 client never receives. Tests that directly traverse or inspect i3's `content`
 node are excluded as i3-only tree-structure tests.
+
+### Global fullscreen on several outputs
+
+**Infrastructure gap.**
+
+Sway's `fullscreen enable global` sizes the view to the root box, the
+bounding box of every output (`sway/tree/arrange.c:349-355`,
+`sway/tree/view.c:365-369`). `GET_TREE` reports that box as the view's `rect`
+and `window_rect`. The view's `percent` is its area over its workspace's area
+(`sway/ipc-json.c:744-755`), so with two equal outputs side by side it is
+`2.0`.
+
+Swayward lays a global fullscreen view over its own output only. It reports
+that output's box and `percent` `1.0`, and the other outputs keep showing
+their workspaces. With one output the two agree. Reporting sway's numbers
+while the window covers one output would make the reply describe a window
+that does not exist, so swayward reports what it draws.
+
+Spanning every output is a planned feature. It needs the layout to size the
+view to the root box, and rendering, input and bar hiding on the other
+outputs. The oracle row `fullscreen_global_two_outputs` measures the
+difference.
+
+### Fullscreen view inside a floating split sent to the scratchpad
+
+**Deliberate.**
+
+`move scratchpad` on a view inside a floating split hides the split's root
+(`sway/commands/move.c:934-945`). Sway's `root_scratchpad_add_container` clears
+fullscreen on that root only (`sway/tree/root.c:109-112`). When the fullscreen
+container is a view below the root, the view keeps `fullscreen_mode` 1.
+`container_detach` clears `workspace->fullscreen` only when the detached
+container is fullscreen itself (`sway/tree/container.c:1440-1442`), so the old
+workspace still points at the hidden view. That stale pointer then obstructs
+every tiled view on the workspace (`container_obstructing_fullscreen_container`,
+`sway/tree/container.c:570-578`). The seat refuses to focus them, so keyboard
+focus stays on the hidden scratchpad view (`sway/input/seat.c:1148-1151`). The
+tiled views report `visible: false` (`sway/tree/view.c:1195-1201`). Showing the
+split on another workspace does not reset the pointer
+(`container_handle_fullscreen_reparent` checks only the root,
+`sway/tree/container.c:1380-1391`). Pinned sway 1.12 shown that split on
+workspace 2, then refused `workspace 1`: workspace 2 stayed focused.
+Closing the view leaves the pointer dangling, because
+`container_begin_destroy` clears only the view's current workspace
+(`sway/tree/container.c:481-483`).
+
+Swayward clears fullscreen on every container in the hidden split, as sway's
+own `root_scratchpad_hide` does (`sway/tree/root.c:223-224`). The hidden view
+reports `fullscreen_mode` 0, and the old workspace's focus-inactive view takes
+focus and stays visible. Reproducing sway's state would leave keyboard input
+going to a window nobody can see and leave a workspace blank until restart.
+The oracle rows `floating_split_fullscreen_child_move_scratchpad` and
+`floating_split_fullscreen_child_move_scratchpad_tiled_sibling` record the
+difference.
+
+### Views hidden under a fullscreen container
+
+**Deliberate.**
+
+These three entries are about sway's `GET_TREE` reply, not about what appears
+on screen. Under a fullscreen container, sway arranges only that container
+(`arrange_workspace` and `arrange_root`, `sway/tree/arrange.c:310-316,349-355`).
+The views hidden behind it keep whatever pending box and committed state they
+last had. `GET_TREE` reports a view's `percent` from its pending box
+(`sway/ipc-json.c:744-755`) and its `border` and `current_border_width` from
+its last committed state (`sway/ipc-json.c:756-761`). A hidden view's reply
+therefore depends on which earlier command touched it, not on the layout.
+Swayward copies the common cases: a view mapped, killed or wrapped under
+fullscreen reports what sway reports. Swayward does not copy the cases below.
+Each one reports a box or share that the current layout would never give the
+view.
+
+#### Border and percent of a view mapped beside a fullscreen container
+
+A view mapped beside a fullscreen container is never arranged. When
+`view_map` inserts it as a sibling of the focused container,
+`container_add_sibling` does not mark it dirty
+(`sway/tree/view.c:896-900`, `sway/tree/container.c:1410-1423`). The new
+container's committed state therefore keeps calloc's zero values: `border`
+`none` and width 0 (`sway/tree/container.c:47`). This holds even though
+`view_map` set the configured border on the pending state
+(`sway/tree/view.c:914-915`). Its percent is 0.0. Floating the fullscreen
+container does not end fullscreen. `container_detach` clears
+`workspace->fullscreen` (`sway/tree/container.c:1440-1442`), and
+`workspace_add_floating` sets it again through
+`container_handle_fullscreen_reparent` (`sway/tree/workspace.c:969`,
+`sway/tree/container.c:1380-1391`). The view stays unarranged until fullscreen
+ends. Whether a later command commits its border depends on whether that
+command's code path happens to mark the view dirty. `container_add_child`
+does (`sway/tree/container.c:1436-1437`). `container_add_sibling` does not.
+
+Swayward reports the view's configured border and the share its tiled slot
+gives it. The pinned sway 1.12 shape `map a; layout tabbed; layout toggle;
+focus parent; fullscreen toggle; map b; floating toggle` reports `b` as
+`border none`, width 0 and percent 0.0. Swayward reports `border normal`, the
+configured width and percent 1.0. The headless test
+`floated_fullscreen_split_leaves_the_hidden_sibling_its_configured_border`
+pins swayward's values. Family
+`diff-fam-v3-floated-fullscreen-tiled-sibling-border-percent`; random-v3
+seeds 34235 34333 34608 34795 34914 35662, each still differing on main
+at the 2026-10-10 triage.
+
+This entry does not cover the opposite case, where sway commits the view's
+border and swayward still reports calloc's `border none` (random-v3 seeds
+34387 34527 after `layout tabbed; floating enable`, and 35028 35393 35701
+after `move container to workspace`) or percent 0.0 (seed 35027). Swayward
+should match sway there.
+
+#### Content box of an unarranged view
+
+A view that sway never arranged has a 0x0 pending box. A command that calls
+`arrange_container` on it directly, such as `border`
+(`sway/commands/border.c:98`), runs `view_autoconfigure`. That clamps the
+content size to at least 1x1 (`sway/tree/view.c:463-464`). `GET_TREE` reports
+that 1x1 content box as `window_rect` (`sway/ipc-json.c:596-604`) while
+`rect` stays 0x0.
+
+Swayward reports a 0x0 `window_rect` inside the 0x0 `rect`. A content box
+larger than the container it sits in describes a window that does not exist.
+The reviewer-captured sway 1.12 shape is `map a; fullscreen enable;
+floating enable; map b; [app_id=b] border none`. Family
+`diff-fam-v3-sticky-carry-residual-3`. The headless test
+`border_on_an_unarranged_view_keeps_an_empty_content_box` pins swayward's
+value.
+
+#### Split shares changed under a fullscreen container
+
+`layout`, `resize`, `gaps` and output changes under a fullscreen container
+update the split's layout or fractions. The arrange that follows reaches only
+the fullscreen container (`sway/tree/arrange.c:310-316,349-355`), so the
+hidden siblings keep their old pending boxes, and `percent` reports the old
+shares. Sway gives each tabbed or stacked child the whole box only when it
+arranges them (`sway/tree/arrange.c:184-212`). For example, after `map a;
+map b; layout toggle split; fullscreen toggle; layout tabbed` (seed 32027),
+sway still reports the splitv share 0.5 for `a`.
+
+Swayward reports the share the current layout gives each hidden child, 1.0
+under the tabbed parent in that example. It keeps sway's stale box only where
+it already models the arrange that sway skips: killing, mapping and moving
+views under fullscreen, and fullscreen moving to a descendant. Reproducing
+every skipped arrange would mean storing, per command, the share sway would
+have last computed. It also cost more rows than it gained when tried
+(local branch `fullscreen-tab-slots`, net −1). The headless test
+`layout_tabbed_under_fullscreen_reports_the_tabbed_share` pins swayward's
+value. Family `parity-f8l-stale-split-share` (F8l). In each of these seeds the
+minimal shape runs a `layout`, `split`, `resize`, `gaps` or `output` command
+while a view is fullscreen, and only `percent` differs:
+15791 16203 16347 16754 17389 17431 17462 17630 17781 31210 31930 32027
+32206 32332 32361 32443 32553 33355 33378 33403 33468 33865 34368 34575
+35611. The task's other seeds are not covered. Some have no fullscreen at
+all, such as the stacked titlebar share in seed 35353 (sway 0.9625,
+swayward 1.0) and 17066. Others differ in more than `percent`.
 
 ### Urgency for assigned windows
 
@@ -466,14 +792,32 @@ command loop and its targeted clear operation
 (`sway/sway/commands/unmark.c:24-54`). Assertions 14, 15, and 17 in i3's
 `210-mark-unmark.t` expect i3's multi-target `mark` rejection and are excluded.
 
+### X11 window identity
+
+**Infrastructure gap.**
+
 X11 applications run through `xwayland-satellite`. Swayward does not include
 sway's in-process Xwayland window manager. The satellite presents X11 clients as
-ordinary `xdg_toplevel` surfaces. The xdg-shell protocol exposes one `app_id`
-and one title, but no separate X11 class, instance, or `WM_WINDOW_ROLE` values
-(`xdg-shell.xml`, `xdg_toplevel.set_app_id`). Swayward therefore cannot evaluate
-those X11-only criteria unless the satellite supplies a metadata protocol and
-swayward stores and exposes the metadata. Sway's in-process Xwayland path does
-both (`sway/criteria.c:355-410`; `sway/sway/ipc-json.c:670-700`).
+ordinary `xdg_toplevel` surfaces and forwards `WM_TRANSIENT_FOR` as an xdg
+parent and fixed `WM_NORMAL_HINTS` as minimum and maximum sizes. Dialogs and
+fixed-size X11 windows therefore float by default like sway.
+
+A resizable `_NET_WM_WINDOW_TYPE_UTILITY` window remains an ordinary
+`xdg_toplevel`. In xwayland-satellite 0.8.2, the utility type becomes a popup
+only when Motif disables decorations and `WM_NORMAL_HINTS` fixes the size
+(`src/xstate/mod.rs:1172-1196` at tag `v0.8.2`). The satellite does not expose
+the utility type to swayward. It also accepts the compositor's first tiled
+configure before swayward can observe the X11 create size. A later `floating
+enable` therefore cannot restore that size. This differs from sway's in-process
+Xwayland handling for resizable utility windows.
+
+The xdg-shell protocol exposes one `app_id` and one title, but no separate X11
+class, instance, `WM_WINDOW_ROLE`, window type, or window ID values
+(`xdg-shell.xml`, `xdg_toplevel.set_app_id`). Except for the satellite's own
+splash handling, swayward cannot evaluate those X11-only properties unless the
+satellite supplies a metadata protocol and swayward stores and exposes the
+metadata. Sway's in-process Xwayland path does both (`sway/criteria.c:355-410`;
+`sway/sway/ipc-json.c:670-700`).
 
 The same boundary applies to `swap container with id`. Sway resolves `id` only
 against an Xwayland view's XCB `window_id` (`sway/commands/swap.c:19-24,49-54`).
@@ -494,33 +838,3 @@ state and creates a named workspace only when the drop completes.
 `GET_WORKSPACES` and `GET_TREE` report the same real workspace set. Workspace
 numbers and names match sway, including `num = -1` for names without a leading
 digit (`sway/sway/ipc-json.c:503-517`).
-
-## Floating split containers
-
-Sway can float a whole split container. `cmd_floating` selects the focused
-container, wraps every tiling child when the workspace itself is selected,
-promotes a child of an existing floating root to that root, then calls
-`container_set_floating`, which detaches the selected node as one unit
-(`sway/sway/commands/floating.c:23-55`).
-
-Swayward floats windows, not containers. `FloatingSpace` stores a
-`Vec<Tile<W>>` of leaves rather than tree nodes
-(`src/layout/floating.rs:36-38`), and `Workspace::toggle_window_floating`
-accepts a single window id (`src/layout/workspace.rs:1641`). Commands whose
-result needs floating split-container state (`floating enable` or `toggle`,
-`move scratchpad`, and `sticky` with a split focused) therefore fail with
-`floating container groups are not supported` before changing state.
-`floating disable` on an already tiled split remains a successful no-op.
-
-Supporting it needs a floating container representation plus coordinated
-rendering, geometry, focus, IPC, toggle-back, workspace-move, scratchpad and
-invariant work. That is a deliberate deferral, not an oversight: I5 makes the
-upstream diff a budget and Q7 keeps `floating.rs` close to niri so upstream
-merges stay viable.
-
-A feasibility assessment
-found no failing assertion that this feature alone would turn green. The sole
-assertion in `184-regress-float-split-resize.t` already passes vacuously, so promoting it
-would also require a native state assertion. Floating split containers remain
-deferred until a user-facing requirement justifies the container-forest,
-geometry, and lifecycle work.

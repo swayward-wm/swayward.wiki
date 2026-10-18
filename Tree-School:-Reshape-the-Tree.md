@@ -136,4 +136,4 @@ B's right neighbour is a container (the splitv), so this is Case C: enter the co
 
 ---
 
-[← Induction III: focus the container](https://github.com/martintrojer/swayward/wiki/Tree-School:-Focus-the-Container) · [Induction V: floating and scratchpad →](https://github.com/martintrojer/swayward/wiki/Tree-School:-Floating-and-Scratchpad)
+[← Induction III: focus the container](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Focus-the-Container) · [Induction V: floating and scratchpad →](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Floating-and-Scratchpad)

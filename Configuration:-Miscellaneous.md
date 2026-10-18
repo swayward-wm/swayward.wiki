@@ -68,7 +68,7 @@ Add lines like this to spawn processes at swayward startup.
 
 `spawn-at-startup` accepts a path to the program binary as the first argument, followed by arguments to the program.
 
-This option works the same way as the [`spawn` key binding action](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings#spawn), so please read about all its subtleties there.
+This option works the same way as the [`spawn` key binding action](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings#spawn), so please read about all its subtleties there.
 
 ```kdl
 spawn-at-startup "waybar"
@@ -87,7 +87,7 @@ Add lines like this to run shell commands at swayward startup.
 The argument is a single string that is passed verbatim to `sh`.
 You can use shell variables, pipelines, `~` expansion and everything else as expected.
 
-See detailed description in the docs for the [`spawn-sh` key binding action](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings#spawn-sh).
+See detailed description in the docs for the [`spawn-sh` key binding action](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings#spawn-sh).
 
 ```kdl
 // Pass all arguments in the same string.
@@ -263,7 +263,7 @@ hotkey-overlay {
 }
 ```
 
-You can customize which binds the hotkey overlay shows using the [`hotkey-overlay-title` property](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings#custom-hotkey-overlay-titles).
+You can customize which binds the hotkey overlay shows using the [`hotkey-overlay-title` property](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings#custom-hotkey-overlay-titles).
 
 ### `config-notification`
 
@@ -302,7 +302,7 @@ blur {
 #### `off`
 
 By default, blur is available on request by a window or layer surface (via the `ext-background-effect` protocol).
-You can also enable it manually with the `blur true` background effect [window](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules#background-effect) rule.
+You can also enable it manually with the `blur true` background effect [window](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules#background-effect) or [layer](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules#background-effect) rule.
 
 Setting the `off` flag will disable all blur, both requested by the window, and configured in window rules.
 

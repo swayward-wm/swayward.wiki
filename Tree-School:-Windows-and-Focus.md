@@ -19,13 +19,13 @@ the name of this tutorial.
 | `Mod+Shift+Q` | Close the focused window |
 
 Every key in this tutorial comes from
-[`resources/default-config.kdl`](https://github.com/martintrojer/swayward/blob/main/resources/default-config.kdl). Keys that
+[`resources/default-config.kdl`](https://github.com/swayward-wm/swayward/blob/main/resources/default-config.kdl). Keys that
 swayward ships unbound are labelled *(unbound by default)* where they appear.
 The full list is in the [tree command reference](Tree-Command-Reference).
 
 ## One window claims the kingdom
 
-Open one terminal: `Mod+Return`. It fills the screen, minus a small gap.
+Open one terminal: `Mod+Return`. It fills the workspace.
 
 > One window takes all the space available to it.
 
@@ -34,15 +34,15 @@ That is the whole lesson, and we will now spend four more classes refusing to le
 **Quick check** — You open one terminal on an empty workspace. What do you expect?
 
 1. A small window centred on screen
-2. A window that fills the workspace (minus the configured gap)
+2. A window that fills the workspace
 3. Swayward asks where to place it
 4. A floating window
 
 <details><summary>Answer</summary>
 
-**2.** A window that fills the workspace (minus the configured gap)
+**2.** A window that fills the workspace
 
-A single tiled window expands to fill its workspace. Floating only happens when configured ([Induction V](https://github.com/martintrojer/swayward/wiki/Tree-School:-Floating-and-Scratchpad)) or via auto-rules.
+A single tiled window expands to fill its workspace. Floating only happens when configured ([Induction V](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Floating-and-Scratchpad)) or via auto-rules.
 
 </details>
 
@@ -84,13 +84,13 @@ Tiles divide space. The arrangement (here: a row) is preserved; new windows just
 
 Swayward didn't *happen* to put your three windows in a row. It **decided** "these go horizontally" and **remembers** that decision. Open a fourth terminal — it joins the row, four side-by-side.
 
-> Swayward is keeping a note: "these windows are arranged horizontally." That note will eventually have a name: *container* ([Induction II](https://github.com/martintrojer/swayward/wiki/Tree-School:-Splits-and-Containers)).
+> Swayward is keeping a note: "these windows are arranged horizontally." That note will eventually have a name: *container* ([Induction II](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Splits-and-Containers)).
 
 For now, just hold the idea: arrangements are remembered, not coincidental.
 
 ## Focus chooses who gets the next command
 
-One window has a coloured border (blue in the Catppuccin theme). That's the **focused** window — the one keystrokes go to.
+One window has a coloured border (orange with the shipped config). That's the **focused** window — the one keystrokes go to.
 
 Move focus with either of these — they're bound identically:
 
@@ -139,4 +139,4 @@ Next to the focused window, in the same arrangement (the row).
 
 ---
 
-[← Cult of the Tree](Sway-School) · [Induction II: splits become a tree →](https://github.com/martintrojer/swayward/wiki/Tree-School:-Splits-and-Containers)
+[← Cult of the Tree](Sway-School) · [Induction II: splits become a tree →](https://github.com/swayward-wm/swayward/wiki/Tree-School:-Splits-and-Containers)

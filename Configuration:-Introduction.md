@@ -12,24 +12,24 @@
 
 You can find documentation for various sections of the config on these wiki pages:
 
-* [`input {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Input)
-* [`output "eDP-1" {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Outputs)
-* [`binds {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings)
-* [`switch-events {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Switch-Events)
-* [`layout {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout)
-* [top-level options](https://github.com/martintrojer/swayward/wiki/Configuration:-Miscellaneous)
-* [`window-rule {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Window-Rules)
-* [`layer-rule {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Layer-Rules)
-* [`animations {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Animations)
-* [`gestures {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Gestures)
-* [`recent-windows {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Recent-Windows)
-* [`debug {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Debug-Options)
-* [`include "other.kdl"`](https://github.com/martintrojer/swayward/wiki/Configuration:-Include)
+* [`input {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Input)
+* [`output "eDP-1" {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Outputs)
+* [`binds {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings)
+* [`switch-events {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Switch-Events)
+* [`layout {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout)
+* [top-level options](https://github.com/swayward-wm/swayward/wiki/Configuration:-Miscellaneous)
+* [`window-rule {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Window-Rules)
+* [`layer-rule {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layer-Rules)
+* [`animations {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Animations)
+* [`gestures {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Gestures)
+* [`recent-windows {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Recent-Windows)
+* [`debug {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Debug-Options)
+* [`include "other.kdl"`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Include)
 
 ### Loading
 
 swayward will load configuration from `$XDG_CONFIG_HOME/swayward/config.kdl` or `~/.config/swayward/config.kdl`, falling back to `/etc/swayward/config.kdl`.
-If both of these files are missing, swayward will create `$XDG_CONFIG_HOME/swayward/config.kdl` with the contents of [the default configuration file](https://github.com/martintrojer/swayward/blob/main/resources/default-config.kdl), which are embedded into the swayward binary at build time.
+If both of these files are missing, swayward will create `$XDG_CONFIG_HOME/swayward/config.kdl` with the contents of [the default configuration file](https://github.com/swayward-wm/swayward/blob/main/resources/default-config.kdl), which are embedded into the swayward binary at build time.
 Please use the default configuration file as the starting point for your custom configuration.
 
 The configuration is live-reloaded.
@@ -143,7 +143,7 @@ output "eDP-1" {
 ### Defaults
 
 Omitting most of the sections of the config file will leave you with the default values for that section.
-A notable exception is [`binds {}`](https://github.com/martintrojer/swayward/wiki/Configuration:-Key-Bindings): they do not get filled with defaults, so make sure you do not erase this section.
+A notable exception is [`binds {}`](https://github.com/swayward-wm/swayward/wiki/Configuration:-Key-Bindings): they do not get filled with defaults, so make sure you do not erase this section.
 
 ### Breaking Change Policy
 

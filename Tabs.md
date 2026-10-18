@@ -22,9 +22,11 @@ inside it.
 the focused *container*, so to tab a group rather than a single window, focus
 the parent first and then run `layout tabbed`.
 
-Focus and move commands operate on the same nested tree in every layout, so
-`focus left` inside a tabbed container moves within the tab's contents, not
-between tabs.
+Focus and move commands operate on the same nested tree in every layout.
+`focus left` and `focus right` move between children of a tabbed container;
+`focus up` and `focus down` move between children of a stacked container. In a
+nested split, swayward first resolves the direction at the innermost container
+with the matching axis.
 
 ## Tab indicator
 
@@ -33,7 +35,7 @@ Swayward disables niri's additional edge indicator by default because it
 would duplicate the title strip.
 
 You can enable the edge indicator in the [`tab-indicator` layout
-section](https://github.com/martintrojer/swayward/wiki/Configuration:-Layout#tab-indicator). You can change its side,
+section](https://github.com/swayward-wm/swayward/wiki/Configuration:-Layout#tab-indicator). You can change its side,
 width, length, spacing, corner radius, and active, inactive, and urgent colours.
 Set `hide-when-single-tab` to hide the indicator when a tabbed container has one
 child.

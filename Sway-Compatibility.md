@@ -22,6 +22,6 @@ Use [IPC](IPC) for commands and examples. Read [Differences from
 sway](Differences-from-Sway) before migrating an existing session.
 
 For exact request, event, and command rows, open the
-[compatibility reference](https://github.com/martintrojer/swayward/blob/main/docs/SWAY_COMPATIBILITY.md).
-The [IPC oracle report](https://github.com/martintrojer/swayward/blob/main/docs/IPC_ORACLE_COVERAGE.md)
-records the measured test boundary.
+[compatibility reference](https://github.com/swayward-wm/swayward/blob/main/docs/SWAY_COMPATIBILITY.md).
+swayward has a very extensive suite of tests. [Testing and
+conformance](Testing-and-Conformance) has the current numbers.
