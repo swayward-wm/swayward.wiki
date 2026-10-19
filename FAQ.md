@@ -291,8 +291,9 @@ window-rule {
 
 ### How do I run X11 applications?
 
-Install xwayland-satellite 0.7 or newer. swayward creates the X11 socket and
-starts it on demand. See [Xwayland](Xwayland).
+Install xwayland-satellite 0.7 or newer; 0.8.3 or newer is recommended,
+because Steam's menus close as soon as they open under 0.8.2. swayward creates
+the X11 socket and starts it on demand. See [Xwayland](Xwayland).
 
 ### Why doesn't swayward integrate Xwayland directly?
 

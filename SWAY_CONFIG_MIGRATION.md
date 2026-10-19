@@ -93,18 +93,17 @@ input settings apply to every device of a class. Move settings from an
 `input "<identifier>" {}` block to the matching `keyboard`, `mouse`, `touchpad`,
 `tablet`, or `touch` KDL section only if applying them to the whole class is
 acceptable. Otherwise keep the generated manual-attention comment.
+
+### Other directives
+
 - **Gesture bindings:** `bindgesture` and `unbindgesture` are reported. Swayward
   keeps its additive four-finger overview swipe and forwards pinch and hold
   gestures to clients, but cannot bind swipe, pinch, or hold gestures to sway
-  commands. Sway stores these
-  bindings per mode and dispatches their commands when a tracked gesture ends
-  (`sway/commands/gesture.c:40-57`; `sway/input/seatop_default.c:898-917`).
+  commands. See [Gesture bindings](KNOWN_DEVIATIONS#gesture-bindings).
 - **Switch bindings:** `bindswitch` and `unbindswitch` are reported. Swayward's
   `switch-events {}` supports only unconditional process spawning. It cannot
   preserve sway command dispatch, binding modes, `toggle`, `--locked`, or
-  `--reload` behavior. Sway filters switch bindings by mode and lock state, and
-  `--reload` re-runs state-specific bindings during reload
-  (`sway/commands/bind.c:496-556`; `sway/input/switch.c:29-67`).
+  `--reload` behavior. See [Switch bindings](KNOWN_DEVIATIONS#switch-bindings).
 - **Outputs:** common mode, position, scale, enable, and disable settings are
   translated. Wallpaper and unmatched output settings are reported.
 - **Window rules:** supported `for_window` effects with an `app_id` criterion
@@ -145,8 +144,9 @@ device-specific input policy cannot be narrowed below a device class; swaybar
 configuration belongs in Waybar; and X11 `class` is unavailable through
 xwayland-satellite. [X11 window identity](KNOWN_DEVIATIONS#x11-window-identity)
 describes the last limit. Preserve or replace these items by hand rather than
-removing their comments. The pinned 12-entry reproducible audit remains in
-the repository's internal migration audit;
+removing their comments. A pinned 12-entry corpus can be re-run with
+`contrib/sway-to-kdl-corpus`, whose sources and hashes are listed in
+`contrib/sway-to-kdl-corpus.json`;
 the larger one-time sample was kept outside the repository because many source
 repositories declare no reusable license.
 

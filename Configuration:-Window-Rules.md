@@ -457,7 +457,9 @@ window-rule {
 
 <sup>Since: 25.11</sup>
 
-Make the window open [maximized to edges](Fullscreen-and-Maximize).
+Make the window open in the maximized state, as if the application had asked to
+be maximized. Without this rule, swayward follows the application's own initial
+request.
 
 ```kdl
 window-rule {

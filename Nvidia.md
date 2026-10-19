@@ -52,7 +52,7 @@ debug {
 }
 ```
 
-This debug flag has since been removed because the problem was properly fixed in swayward.
+This debug flag was removed when niri fixed the problem properly, before swayward forked, so swayward never needs it.
 
 ---
 

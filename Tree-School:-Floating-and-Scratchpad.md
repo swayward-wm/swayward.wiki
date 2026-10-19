@@ -69,13 +69,17 @@ children:
 }
 ```
 
-The two stages from Induction V are two trees, not a tree and a bag of
+The two stages on each workspace are two trees, not a tree and a bag of
 rectangles. The tree knows no bounds.
 
 ### Mouse: hold Mod and drag
 
 - `Mod` + **left-click drag** anywhere on the window → move it
 - `Mod` + **right-click drag** → resize it
+
+On a window inside a floating group, both gestures act on the whole group: the
+drag moves or resizes the group's root. Dragging a border between two children
+without `Mod` resizes them inside the group.
 
 Both gestures are built in. They use whichever key `input { mod-key }` names: Super on a TTY, Alt in a nested winit window.
 
@@ -199,7 +203,7 @@ We needed a place for the windows that refuse the tree, and a drawer was more ho
 
 | Key | Action |
 | --- | --- |
-| `Mod+Shift+Minus` | `move scratchpad` — stash focused window (it disappears) |
+| `Mod+Shift+Minus` | `move scratchpad` — stash the focused window or container (it disappears) |
 | `Mod+Minus` | `scratchpad show` — summon/hide; cycles through stash |
 
 
@@ -246,13 +250,17 @@ Cycling: `hidden → A → hidden → B → hidden → A → …`.
 
 ### Eviction
 
-No dedicated "unstash" command. Both routes work because they violate the "floating + no workspace" property:
+No dedicated "unstash" command. A scratchpad container leaves the scratchpad when it stops floating:
 
 | Method | Why it evicts |
 | --- | --- |
-| `Mod+Shift+Space` on a summoned window | Stops floating → must have a workspace → joins current |
-| `Mod+Shift+1` through `Mod+Shift+0` | Has a workspace → no longer no-workspace |
+| `Mod+Shift+Space` on a summoned window | Stops floating → becomes a tile on the current workspace |
+| `Mod+Shift+1` through `Mod+Shift+0` on a window *inside* a summoned floating group | The window leaves the group and lands tiled on that workspace |
 | Close the window | Window doesn't exist |
+
+Moving a summoned floating container to another workspace with `Mod+Shift+1`
+through `Mod+Shift+0` does not evict it. It is still floating, so it stays in
+the scratchpad: the next `Mod+Minus` brings it back to your current workspace.
 
 ### The useful pattern: stash on launch
 
@@ -301,6 +309,11 @@ window-rule {
 ```
 
 Pop a YouTube video out into PiP and it floats above the tiles on that workspace. To make it follow you across workspaces, focus it and run `swaywardmsg sticky enable`, or bind a key. Swayward implements the `sticky` command and binds no key to it.
+
+A floating group follows you only when the group itself is sticky. `sticky
+enable` on a window inside the group marks just that window, and the group
+stays behind. Press `Mod+A` until the group is focused, then run `sticky
+enable`.
 
 ### Sticky vs scratchpad
 

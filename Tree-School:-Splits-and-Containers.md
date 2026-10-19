@@ -76,6 +76,7 @@ Read the output as nested boxes:
 | `"layout": "splith"` | horizontal container (children side-by-side) |
 | `"layout": "splitv"` | vertical container (children stacked) |
 | `"layout": "tabbed"` | tabbed container (children stacked as tabs) |
+| `"layout": "stacked"` | stacked container (one child shown, titles listed vertically) |
 | `"layout": "none"` | a *leaf* — a real window, not a container |
 | `"name": "..."` | a window's title (containers have `null` names) |
 
@@ -184,7 +185,15 @@ The new window is always a **sibling** of the focused window — same parent, im
 
 So if you're focused on A inside `splith [ A B C ]` and hit `Mod+V`, swayward silently rewraps A:
 
+```
+splith [ splitv[ A ] B C ]
+```
+
 Now opening a new terminal places it inside the new splitv (next sibling of A):
+
+```
+splith [ splitv[ A NEW ] B C ]
+```
 
 ### Repeated presses do not grow a tower
 

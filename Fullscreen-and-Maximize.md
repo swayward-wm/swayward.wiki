@@ -16,6 +16,14 @@ floating windows. Overlay-layer surfaces can still appear above it. The window
 remains in its workspace and returns to its prior tree position or floating
 geometry when fullscreen ends.
 
+`fullscreen` (`Mod+F` in the shipped config) acts on the focused node, so a
+focused container goes fullscreen as a whole. This includes a floating group
+and a window inside one.
+
+`fullscreen global` covers only the window's own output; sway spans every
+output. See [Known deviations: global fullscreen on several
+outputs](https://github.com/swayward-wm/swayward/blob/main/docs/KNOWN_DEVIATIONS.md#global-fullscreen-on-several-outputs).
+
 Use `open-fullscreen true` to start a matching window fullscreen. Set it to
 `false` to reject an application's initial fullscreen request.
 
