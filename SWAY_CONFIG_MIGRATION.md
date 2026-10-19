@@ -31,10 +31,12 @@ startup-only behavior and shell syntax. `exec_always` also keeps its startup
 effect, but emits manual attention because sway runs it again on reload while
 swayward has no reload-time startup hook.
 
-The repository tests translate pinned copies of the sway 1.11 and SwayFX default
-configs, check that reported directives remain in the output, and parse the
-resulting KDL. They also pin the counts, because this document quotes them: the
-sway 1.11 default produces three manual-attention items and the SwayFX default
+The repository tests translate pinned copies of the sway and SwayFX default
+configs. The sway copy was taken during the 1.12 development cycle and is
+byte-identical to the `config.in` in sway 1.12, the release swayward targets,
+so it keeps its `sway-1.11-default.conf` file name. The tests check that
+reported directives remain in the output, and parse the resulting KDL. They also pin the counts, because this document quotes them: the
+sway default produces three manual-attention items and the SwayFX default
 seven. A rise fails the suite. Directives that explicitly request behavior already
 provided by swayward's defaults remain visible as `// sway-to-kdl: satisfied by
 swayward defaults` comments, but do not count as manual-attention items. The project
@@ -94,7 +96,7 @@ input settings apply to every device of a class. Move settings from an
 `tablet`, or `touch` KDL section only if applying them to the whole class is
 acceptable. Otherwise keep the generated manual-attention comment.
 
-### Other directives
+### Gesture and switch bindings
 
 - **Gesture bindings:** `bindgesture` and `unbindgesture` are reported. Swayward
   keeps its additive four-finger overview swipe and forwards pinch and hold
@@ -104,6 +106,12 @@ acceptable. Otherwise keep the generated manual-attention comment.
   `switch-events {}` supports only unconditional process spawning. It cannot
   preserve sway command dispatch, binding modes, `toggle`, `--locked`, or
   `--reload` behavior. See [Switch bindings](KNOWN_DEVIATIONS#switch-bindings).
+
+## Review partly translated directives
+
+These directives translate in their common forms. Check the generated comments
+for the parts that did not:
+
 - **Outputs:** common mode, position, scale, enable, and disable settings are
   translated. Wallpaper and unmatched output settings are reported.
 - **Window rules:** supported `for_window` effects with an `app_id` criterion
@@ -123,7 +131,8 @@ acceptable. Otherwise keep the generated manual-attention comment.
 
 ## Real-world corpus check
 
-A September 2026 audit translated 30 public personal and distribution sway
+This section is a dated snapshot of a one-time audit; the figures are not
+regenerated. A September 2026 audit translated 30 public personal and distribution sway
 configs, including Waybar setups, old i3-derived configs, multi-output configs,
 large `for_window` rule sets, modular includes, and SwayFX effects. After fixing
 two KDL scalar-format bugs found by the audit, all 30 translations validated,

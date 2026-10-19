@@ -85,11 +85,11 @@ Both gestures are built in. They use whichever key `input { mod-key }` names: Su
 
 ### Two stages per workspace
 
-`Mod+hjkl` only navigates within the layer you're in (tiled or floating). Swayward binds no key to `focus mode_toggle`. To cross between the layers, bind one. This example uses `Mod+Tab`, which is unbound in the shipped config:
+`Mod+hjkl` only navigates within the layer you're in (tiled or floating). Swayward binds no key to `focus mode_toggle`. To cross between the layers, bind one. This example uses `Mod+Space`, sway's default key for it, which is unbound in the shipped config:
 
 ```kdl
 binds {
-    Mod+Tab { command "focus mode_toggle"; }
+    Mod+Space { command "focus mode_toggle"; }
 }
 ```
 
@@ -111,7 +111,7 @@ to the desired neighbour, cross back to the floater, then press
 
 ### Keyboard resize
 
-`Mod+R` enters the `resize` mode that the default config defines. Inside that mode, `h`, `j`, `k`, `l` and the arrow keys resize the focused window by 10 px a step, and `Return` or `Escape` returns to the default mode. Directional floating moves count pixels only: sway's parser ignores a trailing `ppt` on `move left 25 ppt` and moves 25 pixels, and swayward follows sway.
+`Mod+R` enters the `resize` mode that the default config defines. Inside that mode, `h`, `j`, `k`, `l` and the arrow keys resize the focused window by 10 px a step, and `Return` or `Escape` returns to the default mode. Directional floating moves are in pixels.
 
 ### Auto-floating rules
 
@@ -150,7 +150,8 @@ window-rule {
 }
 ```
 
-Every launch: float, resize to a known size, centre on the active output. The window appears in the same predictable spot every time, with no manual cleanup.
+`default-column-width` keeps niri's name; for a floating window it sets the
+width. Every launch: float, resize to a known size, centre on the active output. The window appears in the same predictable spot every time, with no manual cleanup.
 
 ### The window-rule cookbook
 

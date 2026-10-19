@@ -29,6 +29,7 @@
 * [Tabbed and stacked containers](Tabs)
 * [Floating windows](Floating-Windows)
 * [Fullscreen and maximize](Fullscreen-and-Maximize)
+* [Mouse and touch gestures](Gestures)
 
 ## Configuration
 
@@ -52,7 +53,6 @@ and sway has no equivalent.
 
 * [Animations](https://github.com/swayward-wm/swayward/wiki/Configuration:-Animations)
 * [Window effects](Window-Effects)
-* [Touchpad gestures](Gestures)
 * [Gesture configuration](https://github.com/swayward-wm/swayward/wiki/Configuration:-Gestures)
 * [Recent windows](https://github.com/swayward-wm/swayward/wiki/Configuration:-Recent-Windows)
 

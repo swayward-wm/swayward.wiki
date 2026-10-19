@@ -6,7 +6,7 @@ The screenshot shows the pixels. The diagram shows the reason.
 
 ## Choose the direction before opening the window
 
-So far swayward has been choosing horizontal because somebody had to make a
+So far swayward has been choosing horizontal, on a landscape output, because somebody had to make a
 decision and the empty workspace declined to comment. Now you take the wheel.
 
 | Key | Effect |

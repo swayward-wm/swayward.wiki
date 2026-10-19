@@ -724,8 +724,7 @@ focus parent; fullscreen toggle; map b; floating toggle` reports `b` as
 `border none`, width 0 and percent 0.0. Swayward reports `border normal`, the
 configured width and percent 1.0. The headless test
 `floated_fullscreen_split_leaves_the_hidden_sibling_its_configured_border`
-pins swayward's values. Family
-`diff-fam-v3-floated-fullscreen-tiled-sibling-border-percent`; random-v3
+pins swayward's values. Random-v3
 seeds 34235 34333 34608 34795 34914 35662, each still differing on main
 at the 2026-10-10 triage.
 
@@ -747,8 +746,7 @@ that 1x1 content box as `window_rect` (`sway/sway/ipc-json.c:596-604`) while
 Swayward reports a 0x0 `window_rect` inside the 0x0 `rect`. A content box
 larger than the container it sits in describes a window that does not exist.
 The reviewer-captured sway 1.12 shape is `map a; fullscreen enable;
-floating enable; map b; [app_id=b] border none`. Family
-`diff-fam-v3-sticky-carry-residual-3`. The headless test
+floating enable; map b; [app_id=b] border none`. The headless test
 `border_on_an_unarranged_view_keeps_an_empty_content_box` pins swayward's
 value.
 
@@ -768,15 +766,15 @@ under the tabbed parent in that example. It keeps sway's stale box only where
 it already models the arrange that sway skips: killing, mapping and moving
 views under fullscreen, and fullscreen moving to a descendant. Reproducing
 every skipped arrange would mean storing, per command, the share sway would
-have last computed. It also cost more rows than it gained when tried
-(local branch `fullscreen-tab-slots`, net −1). The headless test
+have last computed. A trial of it lost more oracle rows than it gained. The headless test
 `layout_tabbed_under_fullscreen_reports_the_tabbed_share` pins swayward's
-value. Family `parity-f8l-stale-split-share` (F8l). In each of these seeds the
+value. In each of these seeds the
 minimal shape runs a `layout`, `split`, `resize`, `gaps` or `output` command
 while a view is fullscreen, and only `percent` differs:
 15791 16203 16347 16754 17389 17431 17462 17630 17781 31210 31930 32027
 32206 32332 32361 32443 32553 33355 33378 33403 33468 33865 34368 34575
-35611. The task's other seeds are not covered. Some have no fullscreen at
+35611. Other random-v3 seeds with a `percent` difference are not covered
+by this entry. Some have no fullscreen at
 all, such as the stacked titlebar share in seed 35353 (sway 0.9625,
 swayward 1.0) and 17066. Others differ in more than `percent`.
 
