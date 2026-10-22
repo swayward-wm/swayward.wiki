@@ -249,7 +249,8 @@ before drafting the release.
 
 The repository also provides a Nix flake. Install the current source with
 `nix profile install github:swayward-wm/swayward`, or use the flake as a NixOS
-input. `nix flake check` runs the test suite.
+input. `nix flake check` runs the tests that work in the Nix sandbox; tests
+that need the fetched oracle or an EGL display run in CI.
 
 Until beta 1 is published, use the Nix flake or [build from
 source](https://github.com/swayward-wm/swayward/blob/main/docs/BUILDING.md).
