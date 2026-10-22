@@ -118,7 +118,9 @@ for the parts that did not:
   become `window-rule` blocks. Other criteria or commands are reported.
 - **Includes:** sway include globs are expanded during translation. Included sway
   directives are translated in place. Missing, repeated, or recursive files are
-  reported.
+  reported. Includes that use command substitution, such as Fedora's stock
+  `include $(/usr/libexec/sway/layered-include ...)`, are refused; translate the
+  drop-in files explicitly or concatenate them into your config first.
 - **Titlebars:** configure the font, Pango markup, padding, border thickness,
   and per-state colors in `layout { titlebar { ... } }`. The translator maps
   sway's `font` and `client.*` directives where titlebar fields have equivalent

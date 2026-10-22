@@ -88,9 +88,11 @@ You can also run `swayward-session` from a TTY after installing a package.
 
 ## Configuration
 
-swayward reads `~/.config/swayward/config.kdl`. An installed package creates the
-default config on first run. For a source install, `contrib/install-session.sh`
-creates it before you log in.
+swayward reads `~/.config/swayward/config.kdl`. The compositor writes the
+default config the first time it starts, and for a source install
+`contrib/install-session.sh` creates it before you log in. Until then,
+`swayward validate` has no file to check; validate the shipped default with
+`swayward validate -c resources/default-config.kdl`.
 
 To migrate an existing sway config, run:
 

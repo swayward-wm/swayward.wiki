@@ -1,6 +1,6 @@
 swayward is tested in layers: unit and headless compositor tests on every
 push, randomized layout and IPC suites, a nightly live soak against release
-builds, i3's own test suite run unchanged, and an independent oracle that
+builds, i3's own test suite run unchanged, and a separate oracle that
 compares swayward's IPC replies with real sway 1.12. This page is the single
 reference for all of it. Other pages link here instead of quoting test counts.
 
@@ -156,12 +156,12 @@ a fresh compositor per scenario, normalizes values that legitimately vary
 between runs, and compares the rest exactly.
 
 <!-- i3-suite-summary:sway-ipc generated from the pinned oracle; do not edit by hand -->
-Oracle [`35ba079d`](https://github.com/swayward-wm/sway-ipc-oracle/tree/35ba079df25d000d6e8262d76b6cb3af089a0a8c), swayward snapshot `swayward-1fd3c25b`. The sway 1.12 column replays sway's own captures as a self-check.
+Oracle [`27560327`](https://github.com/swayward-wm/sway-ipc-oracle/tree/27560327227afd9ff05ea40f3c527b7333e714a6), swayward snapshot `swayward-1fd3c25b`. The sway 1.12 column replays sway's own captures as a self-check.
 
 | Corpus | Scope | sway 1.12 self-check | swayward match | swayward mismatch | swayward unstable | swayward n.a. |
 |---|---|---|---:|---:|---:|---:|
-| Hand-picked state scenarios | 559 scenarios, 4,917 rows | 4,916 match, 1 mismatch | 4,908 | 9 | 0 | 0 |
-| Events | 45 scenarios, 45 rows | 45 match | 45 | 0 | 0 | 0 |
+| Hand-picked state scenarios | 559 captures, 4,917 rows | 4,916 match, 1 mismatch | 4,908 | 9 | 0 | 0 |
+| Events | 45 captures, 45 rows | 45 match | 45 | 0 | 0 | 0 |
 | i3-derived states | 416 states, 4,160 rows | 4,160 match | 4,148 | 12 | 0 | 0 |
 | Random sequences | 500 seeds × 20 steps | 500 match | 466 | 34 | 0 | 0 |
 | Command fuzz | 195 cases | 195 match | 195 | 0 | 0 | 0 |
@@ -207,20 +207,19 @@ rewrite assertions.
 ### Black-box run
 
 The oracle runs each compositor as a separate process and records every
-assertion. Sway 1.12's row comes from the same oracle revision and the same
-stable filter.
+assertion. Sway 1.12's figures, from the same oracle revision and stable
+filter, are in its own block on the oracle's results page.
 
 <!-- i3-suite-summary:i3-suite generated from the pinned oracle; do not edit by hand -->
-Oracle [`35ba079d`](https://github.com/swayward-wm/sway-ipc-oracle/tree/35ba079df25d000d6e8262d76b6cb3af089a0a8c), swayward snapshot `swayward-1fd3c25b`, stable filter over 3,755 assertions:
+Oracle [`27560327`](https://github.com/swayward-wm/sway-ipc-oracle/tree/27560327227afd9ff05ea40f3c527b7333e714a6), swayward snapshot `swayward-1fd3c25b`, stable filter over 3,755 assertions:
 
 | Compositor | pass | skip | fail | unreached | unstable | flaky | total |
 |---| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | swayward `1fd3c25b` | 1,470 | 12 | 780 | 1,469 | 0 | 24 | 3,755 |
-| sway 1.12 (reference) | 1,517 | 20 | 659 | 1,401 | 132 | 26 | 3,755 |
 
-swayward review: 2,261 non-pass rows are classified; 2,191 verified, 70 unverified, 70 of them unclassified.
+swayward review: 2,261 non-pass rows; 2,191 verified, 70 unverified, 70 of them unclassified.
 
-Each compositor's full breakdown is in the oracle's [results](https://github.com/swayward-wm/sway-ipc-oracle/blob/35ba079df25d000d6e8262d76b6cb3af089a0a8c/docs/results.md).
+Each compositor, sway 1.12 included, has its own block on the oracle's [results page](https://github.com/swayward-wm/sway-ipc-oracle/blob/27560327227afd9ff05ea40f3c527b7333e714a6/docs/results.md).
 <!-- end i3-suite-summary:i3-suite -->
 
 Command: `contrib/i3-suite-summary`.
