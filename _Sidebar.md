@@ -55,6 +55,7 @@ and sway has no equivalent.
 * [Window effects](Window-Effects)
 * [Gesture configuration](https://github.com/swayward-wm/swayward/wiki/Configuration:-Gestures)
 * [Recent windows](https://github.com/swayward-wm/swayward/wiki/Configuration:-Recent-Windows)
+* [Windowed fullscreen](Fullscreen-and-Maximize#windowed-fullscreen)
 
 ## Scripting and IPC
 
